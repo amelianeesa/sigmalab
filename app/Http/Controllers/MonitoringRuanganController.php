@@ -95,18 +95,21 @@ class MonitoringRuanganController extends Controller
             ? PeralatanRuangan::where('nama_ruangan', trim($ruangan))->orderBy('nama_peralatan')->get()
             : collect();
 
+        $peralatanList = !empty($ruangan)
+            ? PeralatanRuangan::where('nama_ruangan', trim($ruangan))->orderBy('nama_peralatan')->get()
+            : collect();
+
         return view('monitoring_ruangan.index', compact(
-            'daftarAlat',
-            'alatAktif',
+            'daftarAlat', 
+            'alatAktif', 
             'kalibrasiTerakhir',
-            'bulan',
-            'tahun',
-            'ruangan',
-            'monitoringData',
-            'alatId',
-            'persyaratan',
-            'batasSyarat',
-            'batasAcuan',
+            'bulan', 
+            'tahun', 
+            'ruangan', 
+            'monitoringData', 
+            'alatId', 
+            'persyaratanSuhu', 
+            'persyaratanKelembaban',
             'dokumenList',
             'peralatanList',
             'titikKalibrasiList',

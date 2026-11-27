@@ -673,6 +673,11 @@
                             <span>{{ $satuan }}</span>
                         </div>
                         <small class="text-danger fw-bold peringatan-syarat d-none" style="font-size: 0.68rem;"></small>
+            <div class="row text-secondary small align-items-center" style="font-size: 0.72rem;">
+                <div class="col-md-12">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <strong style="width: 160px;">Persyaratan Suhu:</strong>
+                        <input type="text" id="inputPersyaratanSuhu" value="{{ $persyaratanSuhu }}" class="form-control form-control-sm w-50 py-0.5" placeholder="Otomatis dari acuan suhu" style="font-size: 0.72rem;" {{ !$canManage ? 'readonly' : '' }}>
                     </div>
                 @endforeach
 
@@ -1097,6 +1102,31 @@
 
         $(document).on('click', '.hapus-baris', function() {
             $(this).closest('tr').remove();
+        });
+
+        $('#inputPersyaratanSuhu').on('input', function() {
+            let val = $(this).val();
+            $('#hiddenPersyaratanSuhu').val(val);
+            $('.row-persyaratan-suhu').val(val);
+        });
+
+        $('#inputPersyaratanKelembaban').on('input', function() {
+            let val = $(this).val();
+            $('#hiddenPersyaratanKelembaban').val(val);
+            $('.row-persyaratan-kelembaban').val(val);
+        });
+
+        $('#selectAlat').on('change', function() {
+            let sekarang = new Date();
+
+            $('#filterForm input[name="nama_ruangan"]').val('');
+            $('#inputPersyaratanSuhu').val('');
+            $('#hiddenPersyaratanSuhu').val('');
+            $('#inputPersyaratanKelembaban').val('');
+            $('#hiddenPersyaratanKelembaban').val('');
+
+            $('#selectBulan').val(namaBulan[sekarang.getMonth()]).trigger('change');
+            $('#filterForm input[name="tahun"]').val(sekarang.getFullYear());
         });
     });
 </script>
