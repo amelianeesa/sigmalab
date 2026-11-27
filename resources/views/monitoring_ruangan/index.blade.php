@@ -322,6 +322,13 @@
                 @if(isset($alatAktif) && $alatAktif)
                     @php
                         $idAlat = $alatAktif->alat_id ?? $alatAktif->id;
+                        $hasAnyKalibrasi = isset($titikKalibrasiList) && count($titikKalibrasiList) > 0;
+
+                        $tglKalibVal = $kalibrasiTerakhir?->tgl_kalibrasi ? \Carbon\Carbon::parse($kalibrasiTerakhir->tgl_kalibrasi)->format('Y-m-d') : '';
+                        $tglExpVal   = $kalibrasiTerakhir?->tgl_akhir ? \Carbon\Carbon::parse($kalibrasiTerakhir->tgl_akhir)->format('Y-m-d') : '';
+
+                        $isExpired        = $tglExpVal !== '' && $tglExpVal < date('Y-m-d');
+                        $kalibrasiLengkap = $tglKalibVal !== '' && $tglExpVal !== '';
                     @endphp
 
                     @if($periodeBulan->count() > 1)
@@ -353,6 +360,13 @@
                                             <span class="badge bg-danger d-flex align-items-center px-2" style="font-size: 9px;"><i class="fas fa-exclamation-triangle me-1"></i> EXPIRED</span>
                                         @else
                                             <span class="badge bg-success d-flex align-items-center px-2" style="font-size: 9px;"><i class="fas fa-check-circle me-1"></i> AKTIF</span>
+                                        <input type="date" name="tanggal_expired" value="{{ $tglExpVal }}" class="form-control form-control-sm bg-light fw-bold text-dark py-1" style="font-size: 0.75rem;" readonly>
+                                        @if($tglExpVal !== '')
+                                            @if($isExpired)
+                                                <span class="badge bg-danger d-flex align-items-center px-2" style="font-size: 9px;"><i class="fas fa-exclamation-triangle me-1"></i> EXPIRED</span>
+                                            @else
+                                                <span class="badge bg-success d-flex align-items-center px-2" style="font-size: 9px;"><i class="fas fa-check-circle me-1"></i> AKTIF</span>
+                                            @endif
                                         @endif
                                     </div>
                                 </div>
@@ -360,6 +374,9 @@
                             @if($titikKalibrasiList->isEmpty())
                                 <small class="text-danger d-block mt-1" style="font-size: 10px;">
                                     <i class="fas fa-exclamation-circle me-1"></i> Titik acuan untuk periode kalibrasi ini belum ada. Silakan input titik acuan baru.
+                            @if(!$kalibrasiLengkap)
+                                <small class="text-danger d-block mt-1" style="font-size: 10px;">
+                                    <i class="fas fa-exclamation-circle me-1"></i> Data kalibrasi alat ini belum lengkap. <a href="{{ route('alat.input-kalibrasi', $idAlat) }}" class="fw-bold">Input data kalibrasi</a>
                                 </small>
                             @endif
                         </div>
@@ -474,7 +491,7 @@
 
                         @if($canManage)
                         <div class="mt-2 text-end">
-                            <button type="submit" class="btn btn-success btn-sm px-3 py-1 fw-bold" style="font-size: 0.72rem;"><i class="fas fa-save me-1"></i> Simpan Titik Acuan</button>
+                            <button type="submit" class="btn btn-success btn-sm px-3 py-1 fw-bold" style="font-size: 0.72rem;" {{ !$kalibrasiLengkap ? 'disabled' : '' }}><i class="fas fa-save me-1"></i> Simpan Titik Acuan</button>
                         </div>
                         @endif
                     </form>
@@ -673,6 +690,16 @@
 
                 <div class="mb-2 fw-bold text-primary" style="font-size: 0.7rem;">
                     Berlaku untuk periode kalibrasi {{ \Carbon\Carbon::parse($periodeAktif['mulai'])->format('d/m/Y') }} - {{ \Carbon\Carbon::parse($periodeAktif['akhir'])->format('d/m/Y') }}
+            <div class="row text-secondary small align-items-center" style="font-size: 0.72rem;">
+                <div class="col-md-12">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <strong style="width: 160px;">Persyaratan Suhu:</strong>
+                        <input type="text" id="inputPersyaratanSuhu" value="{{ $persyaratanSuhu }}" class="form-control form-control-sm w-50 py-0.5" placeholder="Otomatis dari acuan suhu" style="font-size: 0.72rem;" {{ !$canManage ? 'readonly' : '' }}>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 mb-0">
+                        <strong style="width: 160px;">Persyaratan Kelembaban:</strong>
+                        <input type="text" id="inputPersyaratanKelembaban" value="{{ $persyaratanKelembaban }}" class="form-control form-control-sm w-50 py-0.5" placeholder="Otomatis dari acuan humidity" style="font-size: 0.72rem;" {{ !$canManage ? 'readonly' : '' }}>
+                    </div>
                 </div>
 
                 @foreach([

@@ -47,6 +47,13 @@ class MonitoringRuanganController extends Controller
             ->whereIn('kunci', array_filter($periodeHarian))
             ->sortBy('kunci')
             ->values();
+        $kalibrasiTerakhir = $alatAktif
+            ? RiwayatKalibrasi::where('alat_id', $alatAktif->alat_id)->latest('tgl_kalibrasi')->first()
+            : null;
+
+        $bulan = $request->input('bulan', 'Januari');
+        $tahun = $request->input('tahun', date('Y'));
+        $ruangan = $request->input('nama_ruangan', '');
 
         $periodeAktif = $periodeBulan->firstWhere('kunci', $request->input('periode')) ?? $periodeBulan->last();
 
@@ -107,16 +114,21 @@ class MonitoringRuanganController extends Controller
 
         $canManage = $this->bolehKelola();
 
+        $peralatanList = !empty($ruangan)
+            ? PeralatanRuangan::where('nama_ruangan', trim($ruangan))->orderBy('nama_peralatan')->get()
+            : collect();
+
         return view('monitoring_ruangan.index', compact(
-            'daftarAlat',
-            'alatAktif',
-            'bulan',
-            'tahun',
-            'ruangan',
-            'monitoringData',
-            'alatId',
-            'persyaratan',
-            'batasAcuan',
+            'daftarAlat', 
+            'alatAktif', 
+            'kalibrasiTerakhir',
+            'bulan', 
+            'tahun', 
+            'ruangan', 
+            'monitoringData', 
+            'alatId', 
+            'persyaratanSuhu', 
+            'persyaratanKelembaban',
             'dokumenList',
             'peralatanList',
             'titikKalibrasiList',
@@ -235,6 +247,14 @@ class MonitoringRuanganController extends Controller
         ]);
 
         $periode = $this->daftarPeriode($alatId)->firstWhere('kunci', $request->periode);
+        $kalibrasiTerakhir = RiwayatKalibrasi::where('alat_id', $alatId)->latest('tgl_kalibrasi')->first();
+
+        if (!$kalibrasiTerakhir?->tgl_kalibrasi || !$kalibrasiTerakhir?->tgl_akhir) {
+            return redirect()->back()->with('error', 'Lengkapi data kalibrasi alat ini terlebih dahulu di menu Alat & Kalibrasi.');
+        }
+
+        $tglKalibrasi = Carbon::parse($kalibrasiTerakhir->tgl_kalibrasi)->format('Y-m-d');
+        $tglExpired = Carbon::parse($kalibrasiTerakhir->tgl_akhir)->format('Y-m-d');
 
         if (!$periode) {
             return redirect()->back()->with('error', 'Data kalibrasi untuk periode ini belum ada di menu Alat & Kalibrasi.');
