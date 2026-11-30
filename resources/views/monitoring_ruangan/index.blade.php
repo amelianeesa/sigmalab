@@ -115,6 +115,11 @@
         line-height: 1.25;
     }
 
+    .dashboard-container .tabel-monitoring tr.baris-terkunci input.form-control {
+        background-color: #e9ecef !important;
+        cursor: not-allowed;
+    }
+
     .label-syarat {
         width: 160px;
     }
@@ -288,12 +293,6 @@
     }
 </style>
 <div class="container-fluid dashboard-container">
-    @php
-        $allowedRoles = ['Koordinator Laboratorium', 'Koordinator Lab', 'Analis Lab', 'Analis', 'Admin Aplikasi'];
-        $userRoleName = Auth::user()->role->nama_role ?? '';
-        $canManage = in_array($userRoleName, $allowedRoles);
-    @endphp
-
     <div class="d-flex justify-content-between align-items-center mb-3 header-action-container flex-wrap">
         <div>
             <h4 class="fw-bold text-dark mb-1" style="font-size: 1.1rem;">
@@ -323,39 +322,44 @@
                 @if(isset($alatAktif) && $alatAktif)
                     @php
                         $idAlat = $alatAktif->alat_id ?? $alatAktif->id;
-                        $hasAnyKalibrasi = isset($titikKalibrasiList) && count($titikKalibrasiList) > 0;
-
-                        $tglKalibVal = $kalibrasiTerakhir?->tgl_kalibrasi ? \Carbon\Carbon::parse($kalibrasiTerakhir->tgl_kalibrasi)->format('Y-m-d') : '';
-                        $tglExpVal   = $kalibrasiTerakhir?->tgl_akhir ? \Carbon\Carbon::parse($kalibrasiTerakhir->tgl_akhir)->format('Y-m-d') : '';
-
-                        $isExpired        = $tglExpVal !== '' && $tglExpVal < date('Y-m-d');
-                        $kalibrasiLengkap = $tglKalibVal !== '' && $tglExpVal !== '';
                     @endphp
+
+                    @if($periodeBulan->count() > 1)
+                        <div class="d-flex align-items-center flex-wrap gap-1 mb-2">
+                            <small class="fw-bold text-secondary me-1" style="font-size: 10px;">PERIODE KALIBRASI BULAN INI:</small>
+                            @foreach($periodeBulan as $periode)
+                                <a href="{{ request()->fullUrlWithQuery(['periode' => $periode['kunci']]) }}" class="btn btn-sm py-0 px-2 {{ $periode['kunci'] === $periodeAktif['kunci'] ? 'btn-primary' : 'btn-outline-primary' }}" style="font-size: 0.68rem;">
+                                    {{ \Carbon\Carbon::parse($periode['mulai'])->format('d/m/Y') }} - {{ \Carbon\Carbon::parse($periode['akhir'])->format('d/m/Y') }}
+                                </a>
+                            @endforeach
+                        </div>
+                    @endif
+
+                    @if($periodeAktif)
                     <form action="{{ route('inventori.monitoring.storeKalibrasi', $idAlat) }}" method="POST">
                         @csrf
+                        <input type="hidden" name="periode" value="{{ $periodeAktif['kunci'] }}">
                         <div class="bg-white p-2 rounded border shadow-sm mb-2">
                             <div class="row align-items-center g-2">
                                 <div class="col-md-6">
                                     <label class="form-label fw-bold text-secondary mb-1" style="font-size: 10px;"><i class="fas fa-calendar-alt text-primary me-1"></i> TANGGAL KALIBRASI ALAT</label>
-                                    <input type="date" name="tanggal_kalibrasi" value="{{ $tglKalibVal }}" class="form-control form-control-sm bg-light fw-bold text-dark py-1" style="font-size: 0.75rem;" readonly>
+                                    <input type="date" value="{{ $periodeAktif['mulai'] }}" class="form-control form-control-sm bg-light fw-bold text-dark py-1" style="font-size: 0.75rem;" readonly>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label fw-bold text-secondary mb-1" style="font-size: 10px;"><i class="fas fa-hourglass-end text-danger me-1"></i> MASA BERLAKU (EXPIRED DATE)</label>
                                     <div class="input-group input-group-sm">
-                                        <input type="date" name="tanggal_expired" value="{{ $tglExpVal }}" class="form-control form-control-sm bg-light fw-bold text-dark py-1" style="font-size: 0.75rem;" readonly>
-                                        @if($tglExpVal !== '')
-                                            @if($isExpired)
-                                                <span class="badge bg-danger d-flex align-items-center px-2" style="font-size: 9px;"><i class="fas fa-exclamation-triangle me-1"></i> EXPIRED</span>
-                                            @else
-                                                <span class="badge bg-success d-flex align-items-center px-2" style="font-size: 9px;"><i class="fas fa-check-circle me-1"></i> AKTIF</span>
-                                            @endif
+                                        <input type="date" value="{{ $periodeAktif['akhir'] }}" class="form-control form-control-sm bg-light fw-bold text-dark py-1" style="font-size: 0.75rem;" readonly>
+                                        @if($periodeAktif['akhir'] < date('Y-m-d'))
+                                            <span class="badge bg-danger d-flex align-items-center px-2" style="font-size: 9px;"><i class="fas fa-exclamation-triangle me-1"></i> EXPIRED</span>
+                                        @else
+                                            <span class="badge bg-success d-flex align-items-center px-2" style="font-size: 9px;"><i class="fas fa-check-circle me-1"></i> AKTIF</span>
                                         @endif
                                     </div>
                                 </div>
                             </div>
-                            @if(!$kalibrasiLengkap)
+                            @if($titikKalibrasiList->isEmpty())
                                 <small class="text-danger d-block mt-1" style="font-size: 10px;">
-                                    <i class="fas fa-exclamation-circle me-1"></i> Data kalibrasi alat ini belum lengkap. <a href="{{ route('alat.input-kalibrasi', $idAlat) }}" class="fw-bold">Input data kalibrasi</a>
+                                    <i class="fas fa-exclamation-circle me-1"></i> Titik acuan untuk periode kalibrasi ini belum ada. Silakan input titik acuan baru.
                                 </small>
                             @endif
                         </div>
@@ -470,7 +474,7 @@
 
                         @if($canManage)
                         <div class="mt-2 text-end">
-                            <button type="submit" class="btn btn-success btn-sm px-3 py-1 fw-bold" style="font-size: 0.72rem;" {{ !$kalibrasiLengkap ? 'disabled' : '' }}><i class="fas fa-save me-1"></i> Simpan Titik Acuan</button>
+                            <button type="submit" class="btn btn-success btn-sm px-3 py-1 fw-bold" style="font-size: 0.72rem;"><i class="fas fa-save me-1"></i> Simpan Titik Acuan</button>
                         </div>
                         @endif
                     </form>
@@ -482,6 +486,12 @@
                                 @method('DELETE')
                             </form>
                         @endforeach
+                    @endif
+                    @else
+                        <div class="alert alert-warning py-2 px-2 mb-0 small" style="font-size: 0.75rem;">
+                            <i class="fas fa-exclamation-circle me-1"></i> Belum ada data kalibrasi alat ini yang berlaku pada <strong>{{ $bulan }} {{ $tahun }}</strong>.
+                            <a href="{{ route('alat.input-kalibrasi', $idAlat) }}" class="fw-bold">Input data kalibrasi</a>, lalu isi titik acuan untuk periode tersebut.
+                        </div>
                     @endif
 
                     <div class="card border bg-white shadow-sm mt-3">
@@ -651,7 +661,7 @@
 
             <hr class="my-2">
             @include('monitoring_ruangan.peralatan-ruangan')
-            @if($ruangan)
+            @if($ruangan && $periodeAktif)
             <form method="POST" action="{{ route('inventori.monitoring.updatePersyaratan') }}" class="text-secondary small" style="font-size: 0.72rem;">
                 @csrf
                 <input type="hidden" name="nama_ruangan" value="{{ $ruangan }}">
@@ -659,6 +669,11 @@
                 <input type="hidden" name="tahun" value="{{ $tahun }}">
 
                 <input type="hidden" name="alat_id" value="{{ $alatId }}">
+                <input type="hidden" name="periode" value="{{ $periodeAktif['kunci'] }}">
+
+                <div class="mb-2 fw-bold text-primary" style="font-size: 0.7rem;">
+                    Berlaku untuk periode kalibrasi {{ \Carbon\Carbon::parse($periodeAktif['mulai'])->format('d/m/Y') }} - {{ \Carbon\Carbon::parse($periodeAktif['akhir'])->format('d/m/Y') }}
+                </div>
 
                 @foreach([
                     ['Persyaratan Suhu', 'suhu', '°C', $batasAcuan['suhuMin'], $batasAcuan['suhuMax']],
@@ -682,14 +697,21 @@
                     </button>
                 @endif
             </form>
+            @elseif(!$alatAktif || !$ruangan)
+                <small class="text-muted" style="font-size: 0.72rem;">Pilih alat, isi nama ruangan, lalu klik Tampilkan untuk melihat persyaratan ruangan.</small>
             @else
-                <small class="text-muted" style="font-size: 0.72rem;">Isi nama ruangan lalu klik Tampilkan untuk melihat persyaratan ruangan.</small>
+                <small class="text-danger" style="font-size: 0.72rem;">Persyaratan belum bisa diisi karena belum ada data kalibrasi alat untuk {{ $bulan }} {{ $tahun }}.</small>
             @endif
         </div>
     </div>
 
     <div class="card border-0 shadow-sm">
         <div class="card-body px-0 pt-0">
+            @if($alatAktif && collect($periodeHarian)->contains(fn($kunci) => !$kunci || !$dataPeriode[$kunci]['siap']))
+                <small class="d-block text-muted px-2 py-1" style="font-size: 0.7rem;">
+                    <i class="fas fa-lock me-1"></i> Baris abu-abu tidak bisa diisi karena tanggalnya di luar masa kalibrasi atau titik acuan periodenya belum diinput.
+                </small>
+            @endif
             <div class="table-responsive">
                 <table class="table table-bordered text-center align-middle small mb-0 tabel-monitoring" style="font-size: 0.68rem; table-layout: auto;">
                     <colgroup>
@@ -731,24 +753,18 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @php
-                            $minTemp = isset($titikKalibrasiList) ? collect($titikKalibrasiList)->filter(fn($t) => strtolower($t->kategori) == 'temperature')->min('equipment_reading') : null;
-                            $maxTemp = isset($titikKalibrasiList) ? collect($titikKalibrasiList)->filter(fn($t) => strtolower($t->kategori) == 'temperature')->max('equipment_reading') : null;
-                            $minHum  = isset($titikKalibrasiList) ? collect($titikKalibrasiList)->filter(fn($t) => strtolower($t->kategori) == 'humidity')->min('equipment_reading') : null;
-                            $maxHum  = isset($titikKalibrasiList) ? collect($titikKalibrasiList)->filter(fn($t) => strtolower($t->kategori) == 'humidity')->max('equipment_reading') : null;
-                        @endphp
-
-                        @for($tgl = 1; $tgl <= 31; $tgl++)
+                        @for($tgl = 1; $tgl <= count($periodeHarian); $tgl++)
                         @php
                             $row = $monitoringData[$tgl] ?? null;
                             $sudahAdaData = $row ? true : false;
 
-                            $isS1Out = ($minTemp !== null && $row?->suhu_pembacaan_1 !== null && ($row->suhu_pembacaan_1 < $minTemp || $row->suhu_pembacaan_1 > $maxTemp)) || $persyaratan?->suhuDiLuar($row?->suhu_pembacaan_1);
-                            $isS2Out = ($minTemp !== null && $row?->suhu_pembacaan_2 !== null && ($row->suhu_pembacaan_2 < $minTemp || $row->suhu_pembacaan_2 > $maxTemp)) || $persyaratan?->suhuDiLuar($row?->suhu_pembacaan_2);
-                            $isH1Out = ($minHum !== null && $row?->kelembaban_pembacaan_1 !== null && ($row->kelembaban_pembacaan_1 < $minHum || $row->kelembaban_pembacaan_1 > $maxHum)) || $persyaratan?->kelembabanDiLuar($row?->kelembaban_pembacaan_1);
-                            $isH2Out = ($minHum !== null && $row?->kelembaban_pembacaan_2 !== null && ($row->kelembaban_pembacaan_2 < $minHum || $row->kelembaban_pembacaan_2 > $maxHum)) || $persyaratan?->kelembabanDiLuar($row?->kelembaban_pembacaan_2);
+                            $periodeBaris = $periodeHarian[$tgl];
+                            $alasanKunci = !$periodeBaris
+                                ? 'Di luar masa kalibrasi alat'
+                                : (!$dataPeriode[$periodeBaris]['siap'] ? 'Titik acuan periode ini belum diinput' : '');
+                            $terkunci = !$canManage || $alasanKunci !== '';
                         @endphp
-                        <tr class="align-middle">
+                        <tr class="align-middle {{ $alasanKunci ? 'baris-terkunci' : '' }}" title="{{ $alasanKunci }}">
                             <form action="{{ route('inventori.monitoring.updateBaris') }}" method="POST" id="form-tgl-{{ $tgl }}" class="m-0 p-0 form-monitoring" data-sudah-ada="{{ $sudahAdaData ? 'true' : 'false' }}">
                                 @csrf
                                 <input type="hidden" name="alat_id" value="{{ $alatId }}">
@@ -760,14 +776,14 @@
                                 <td class="fw-bold bg-light">{{ $tgl }}</td>
 
                                 <td class="bg-sesi-pagi">
-                                    <input type="text" name="waktu_1" value="{{ $row?->waktu_1 }}" class="form-control form-control-sm text-center px-1 bg-white py-0" placeholder="08:00" style="font-size: 0.75rem; width: 100% !important; min-width: 80px !important;" {{ !$canManage ? 'readonly' : '' }}>
+                                    <input type="text" name="waktu_1" value="{{ $row?->waktu_1 }}" class="form-control form-control-sm text-center px-1 bg-white py-0" placeholder="08:00" style="font-size: 0.75rem; width: 100% !important; min-width: 80px !important;" {{ $terkunci ? 'readonly' : '' }}>
                                 </td>
                                 <td class="bg-sesi-sore">
-                                    <input type="text" name="waktu_2" value="{{ $row?->waktu_2 }}" class="form-control form-control-sm text-center px-1 bg-white py-0" placeholder="13:00" style="font-size: 0.75rem; width: 100% !important; min-width: 80px !important;" {{ !$canManage ? 'readonly' : '' }}>
+                                    <input type="text" name="waktu_2" value="{{ $row?->waktu_2 }}" class="form-control form-control-sm text-center px-1 bg-white py-0" placeholder="13:00" style="font-size: 0.75rem; width: 100% !important; min-width: 80px !important;" {{ $terkunci ? 'readonly' : '' }}>
                                 </td>
 
                                 <td class="bg-sesi-pagi">
-                                    <input type="text" inputmode="decimal" autocomplete="off" name="suhu_pembacaan_1" value="{{ $row?->suhu_pembacaan_1 }}" class="form-control form-control-sm text-center px-1 input-suhu-1 bg-white py-0 {{ $isS1Out ? 'input-luar-batas text-danger fw-bold' : '' }}" data-tgl="{{ $tgl }}" placeholder="0.00" style="font-size: 0.68rem;" {{ !$canManage ? 'readonly' : '' }}>
+                                    <input type="text" inputmode="decimal" autocomplete="off" name="suhu_pembacaan_1" value="{{ $row?->suhu_pembacaan_1 }}" class="form-control form-control-sm text-center px-1 input-baca bg-white py-0" data-tgl="{{ $tgl }}" data-jenis="suhu" data-sesi="1" data-periode="{{ $periodeBaris }}" placeholder="0.00" style="font-size: 0.68rem;" {{ $terkunci ? 'readonly' : '' }}>
                                 </td>
                                 <td class="fw-bold text-primary bg-sesi-pagi">
                                     <span id="suhu-terkoreksi-1-text-{{ $tgl }}">{{ $row?->suhu_terkoreksi_1 ?? '-' }}</span>
@@ -775,7 +791,7 @@
                                 </td>
 
                                 <td class="bg-sesi-sore">
-                                    <input type="text" inputmode="decimal" autocomplete="off" name="suhu_pembacaan_2" value="{{ $row?->suhu_pembacaan_2 }}" class="form-control form-control-sm text-center px-1 input-suhu-2 bg-white py-0 {{ $isS2Out ? 'input-luar-batas text-danger fw-bold' : '' }}" data-tgl="{{ $tgl }}" placeholder="0.00" style="font-size: 0.68rem;" {{ !$canManage ? 'readonly' : '' }}>
+                                    <input type="text" inputmode="decimal" autocomplete="off" name="suhu_pembacaan_2" value="{{ $row?->suhu_pembacaan_2 }}" class="form-control form-control-sm text-center px-1 input-baca bg-white py-0" data-tgl="{{ $tgl }}" data-jenis="suhu" data-sesi="2" data-periode="{{ $periodeBaris }}" placeholder="0.00" style="font-size: 0.68rem;" {{ $terkunci ? 'readonly' : '' }}>
                                 </td>
                                 <td class="fw-bold text-success bg-sesi-sore">
                                     <span id="suhu-terkoreksi-2-text-{{ $tgl }}">{{ $row?->suhu_terkoreksi_2 ?? '-' }}</span>
@@ -783,7 +799,7 @@
                                 </td>
 
                                 <td class="bg-sesi-pagi">
-                                    <input type="text" inputmode="decimal" autocomplete="off" name="kelembaban_pembacaan_1" value="{{ $row?->kelembaban_pembacaan_1 }}" class="form-control form-control-sm text-center px-1 input-lembap-1 bg-white py-0 {{ $isH1Out ? 'input-luar-batas text-danger fw-bold' : '' }}" data-tgl="{{ $tgl }}" placeholder="0.00" style="font-size: 0.68rem;" {{ !$canManage ? 'readonly' : '' }}>
+                                    <input type="text" inputmode="decimal" autocomplete="off" name="kelembaban_pembacaan_1" value="{{ $row?->kelembaban_pembacaan_1 }}" class="form-control form-control-sm text-center px-1 input-baca bg-white py-0" data-tgl="{{ $tgl }}" data-jenis="lembap" data-sesi="1" data-periode="{{ $periodeBaris }}" placeholder="0.00" style="font-size: 0.68rem;" {{ $terkunci ? 'readonly' : '' }}>
                                 </td>
                                 <td class="fw-bold text-primary bg-sesi-pagi">
                                     <span id="lembap-terkoreksi-1-text-{{ $tgl }}">{{ $row?->kelembaban_terkoreksi_1 ?? '-' }}</span>
@@ -791,7 +807,7 @@
                                 </td>
 
                                 <td class="bg-sesi-sore">
-                                    <input type="text" inputmode="decimal" autocomplete="off" name="kelembaban_pembacaan_2" value="{{ $row?->kelembaban_pembacaan_2 }}" class="form-control form-control-sm text-center px-1 input-lembap-2 bg-white py-0 {{ $isH2Out ? 'input-luar-batas text-danger fw-bold' : '' }}" data-tgl="{{ $tgl }}" placeholder="0.00" style="font-size: 0.68rem;" {{ !$canManage ? 'readonly' : '' }}>
+                                    <input type="text" inputmode="decimal" autocomplete="off" name="kelembaban_pembacaan_2" value="{{ $row?->kelembaban_pembacaan_2 }}" class="form-control form-control-sm text-center px-1 input-baca bg-white py-0" data-tgl="{{ $tgl }}" data-jenis="lembap" data-sesi="2" data-periode="{{ $periodeBaris }}" placeholder="0.00" style="font-size: 0.68rem;" {{ $terkunci ? 'readonly' : '' }}>
                                 </td>
                                 <td class="fw-bold text-success bg-sesi-sore">
                                     <span id="lembap-terkoreksi-2-text-{{ $tgl }}">{{ $row?->kelembaban_terkoreksi_2 ?? '-' }}</span>
@@ -799,11 +815,11 @@
                                 </td>
 
                                 <td class="bg-white text-center align-middle">
-                                    <input class="form-check-input" type="radio" name="status" value="Diterima" {{ ($row?->status == 'Diterima') ? 'checked' : '' }} {{ !$canManage ? 'disabled' : '' }}>
+                                    <input class="form-check-input" type="radio" name="status" value="Diterima" {{ ($row?->status == 'Diterima') ? 'checked' : '' }} {{ $terkunci ? 'disabled' : '' }}>
                                 </td>
 
                                 <td class="bg-white text-center align-middle">
-                                    <input class="form-check-input" type="radio" name="status" value="Ditolak" {{ ($row?->status == 'Ditolak') ? 'checked' : '' }} {{ !$canManage ? 'disabled' : '' }}>
+                                    <input class="form-check-input" type="radio" name="status" value="Ditolak" {{ ($row?->status == 'Ditolak') ? 'checked' : '' }} {{ $terkunci ? 'disabled' : '' }}>
                                 </td>
 
                                 <td class="bg-sesi-pagi text-center small fw-bold text-dark paraf-col" title="{{ $row?->paraf_1 }}">
@@ -816,7 +832,7 @@
 
                                 @if($canManage)
                                 <td class="bg-light text-center">
-                                    <button type="submit" class="btn btn-sm btn-success px-1.5 py-0.5" style="font-size: 0.65rem;" title="Simpan Baris"><i class="fas fa-save"></i></button>
+                                    <button type="submit" class="btn btn-sm btn-success px-1.5 py-0.5" style="font-size: 0.65rem;" title="Simpan Baris" {{ $terkunci ? 'disabled' : '' }}><i class="fas fa-save"></i></button>
                                 </td>
                                 @endif
                             </form>
@@ -838,7 +854,7 @@
                 let id = this.getAttribute('data-id');
                 Swal.fire({
                     title: 'Konfirmasi Hapus',
-                    text: "Hapus titik acuan temperature ini?",
+                    text: "Hapus titik acuan ini?",
                     icon: 'warning',
                     showCancelButton: true,
                     confirmButtonColor: '#dc3545',
@@ -917,19 +933,6 @@
             });
         }
 
-        function getTitikAcuan(kategoriTable) {
-            let points = [];
-            $(kategoriTable + ' tbody tr').each(function() {
-                let eq = parseFloat($(this).find('td:eq(0)').text());
-                let std = parseFloat($(this).find('td:eq(1)').text());
-                if (!isNaN(eq) && !isNaN(std)) {
-                    points.push({ x: eq, y: std });
-                }
-            });
-            points.sort((a, b) => a.x - b.x);
-            return points;
-        }
-
         function hitungInterpolasi(nilaiInput, points) {
             if (isNaN(nilaiInput) || points.length === 0) return '';
 
@@ -961,20 +964,33 @@
             return hasil.toFixed(2);
         }
 
-        const syarat = @json($batasSyarat);
+        const dataPeriode = @json($dataPeriode);
 
-        function periksaInput(tgl, jenis, sesi, titik, min, max) {
-            const input = $('.input-' + jenis + '-' + sesi + '[data-tgl="' + tgl + '"]');
-            const teks = $('#' + jenis + '-terkoreksi-' + sesi + '-text-' + tgl);
-            const hidden = $('#' + jenis + '-terkoreksi-' + sesi + '-input-' + tgl);
+        function periksaInput(input, hitungUlang) {
+            const data = dataPeriode[input.attr('data-periode')];
+            if (!data) return;
+
+            const jenis = input.attr('data-jenis');
+            const kode = input.attr('data-sesi') + '-';
+            const tgl = input.attr('data-tgl');
+            const acuan = data[jenis];
+            const teks = $('#' + jenis + '-terkoreksi-' + kode + 'text-' + tgl);
+            const hidden = $('#' + jenis + '-terkoreksi-' + kode + 'input-' + tgl);
             const nilai = parseFloat(input.val());
             const ada = !isNaN(nilai);
+            const titik = acuan.titik;
             const luarAcuan = ada && titik.length > 0 && (nilai < titik[0].x || nilai > titik[titik.length - 1].x);
-            const luarSyarat = ada && ((min !== null && nilai < min) || (max !== null && nilai > max));
+            const luarSyarat = ada && ((acuan.min !== null && nilai < acuan.min) || (acuan.max !== null && nilai > acuan.max));
 
             input.toggleClass('input-luar-batas text-danger fw-bold', luarAcuan || luarSyarat);
             input.attr('title', luarAcuan ? 'Di luar titik acuan' : (luarSyarat ? 'Di luar persyaratan ruangan' : ''));
             teks.toggleClass('text-danger fw-bold', luarAcuan);
+
+            if (hitungUlang) {
+                const hasil = hitungInterpolasi(nilai, titik);
+                teks.text(hasil !== '' ? hasil : '-');
+                hidden.val(hasil);
+            }
 
             if (luarAcuan) {
                 teks.text('-');
@@ -982,19 +998,9 @@
             }
         }
 
-        function cekBatasPersyaratan(tgl) {
-            const titikSuhu = getTitikAcuan('#tabelTemperature');
-            const titikLembap = getTitikAcuan('#tabelHumidity');
-
-            [1, 2].forEach(function(sesi) {
-                periksaInput(tgl, 'suhu', sesi, titikSuhu, syarat.suhuMin, syarat.suhuMax);
-                periksaInput(tgl, 'lembap', sesi, titikLembap, syarat.lembapMin, syarat.lembapMax);
-            });
-        }
-
-        for (let i = 1; i <= 31; i++) {
-            cekBatasPersyaratan(i);
-        }
+        $('.input-baca').each(function() {
+            periksaInput($(this), false);
+        });
 
         function cekSyarat(baris) {
             const inputs = baris.find('.input-syarat');
@@ -1025,32 +1031,8 @@
             cekSyarat($(this).closest('.baris-syarat'));
         });
 
-        $(document).on('input', '.input-suhu-1, .input-suhu-2, .input-lembap-1, .input-lembap-2', function() {
-            let tgl = $(this).data('tgl');
-            let val = parseFloat($(this).val());
-
-            let pointsSuhu = getTitikAcuan('#tabelTemperature');
-            let pointsHum = getTitikAcuan('#tabelHumidity');
-
-            if ($(this).hasClass('input-suhu-1')) {
-                let res = hitungInterpolasi(val, pointsSuhu);
-                $('#suhu-terkoreksi-1-text-' + tgl).text(res !== '' ? res : '-');
-                $('#suhu-terkoreksi-1-input-' + tgl).val(res);
-            } else if ($(this).hasClass('input-suhu-2')) {
-                let res = hitungInterpolasi(val, pointsSuhu);
-                $('#suhu-terkoreksi-2-text-' + tgl).text(res !== '' ? res : '-');
-                $('#suhu-terkoreksi-2-input-' + tgl).val(res);
-            } else if ($(this).hasClass('input-lembap-1')) {
-                let res = hitungInterpolasi(val, pointsHum);
-                $('#lembap-terkoreksi-1-text-' + tgl).text(res !== '' ? res : '-');
-                $('#lembap-terkoreksi-1-input-' + tgl).val(res);
-            } else if ($(this).hasClass('input-lembap-2')) {
-                let res = hitungInterpolasi(val, pointsHum);
-                $('#lembap-terkoreksi-2-text-' + tgl).text(res !== '' ? res : '-');
-                $('#lembap-terkoreksi-2-input-' + tgl).val(res);
-            }
-
-            cekBatasPersyaratan(tgl);
+        $(document).on('input', '.input-baca', function() {
+            periksaInput($(this), true);
         });
 
         $(document).on('submit', '.form-monitoring', function(e) {
