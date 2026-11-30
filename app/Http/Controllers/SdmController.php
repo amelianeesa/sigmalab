@@ -303,7 +303,6 @@ class SdmController extends Controller
 
         $namaKategori = $kategori->nama_kategori;
         $kategori->forceDelete();
-
         $redirectTo = $request->input('redirect_to') ?: route('sdm.index');
 
         return redirect($redirectTo)->with('success', 'Kategori "' . $namaKategori . '" berhasil dihapus.');
