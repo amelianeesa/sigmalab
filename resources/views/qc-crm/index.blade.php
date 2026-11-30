@@ -408,10 +408,28 @@
                         </div>
                     </div>
 
+                    <div class="d-flex justify-content-end gap-2 mb-2">
+                        <form action="{{ route('crm-katalog.archive') }}" method="POST" id="formArchiveKatalog" class="d-inline">
+                            @csrf
+                            <input type="hidden" name="unarchive" value="{{ !empty($isArsip) ? '1' : '0' }}">
+                            <div id="archive-inputs-katalog"></div>
+                            <button type="submit" id="btnArchiveKatalog" class="btn btn-sm {{ !empty($isArsip) ? 'btn-success' : 'btn-warning text-dark' }} d-none">
+                                <i class="fas {{ !empty($isArsip) ? 'fa-box-open' : 'fa-archive' }} me-1"></i>
+                                {{ !empty($isArsip) ? 'Keluarkan dari Arsip' : 'Arsipkan Terpilih' }}
+                            </button>
+                        </form>
+                        @if(!empty($isArsip))
+                            <a href="{{ route('qc-crm.index') }}" class="btn btn-sm btn-primary"><i class="fas fa-arrow-left me-1"></i> Data Aktif</a>
+                        @else
+                            <a href="{{ route('qc-crm.index', ['arsip' => 1]) }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-archive me-1"></i> Lihat Arsip</a>
+                        @endif
+                    </div>
+
                     <div class="table-responsive">
                         <table class="table table-bordered table-striped table-hover align-middle mb-0 table-qc table-stack" id="tableKatalog">
                             <thead>
                                 <tr>
+                                    <th class="text-center" style="width: 35px;"><input type="checkbox" class="form-check-input" id="checkAllKatalog"></th>
                                     <th>Nomor Lot / Botol</th>
                                     <th>Nama Produk</th>
                                     <th class="col-sertifikat">Sertifikat</th>
@@ -431,6 +449,7 @@
                                     data-search="{{ strtolower($r->nomor_lot . ' ' . $r->nama_produk . ' ' . $r->nomor_sertifikat) }}"
                                     data-status="{{ $r->status }}"
                                     data-expiry="{{ $state }}">
+                                    <td class="text-center"><input type="checkbox" class="form-check-input chk-katalog" value="{{ $r->id }}"></td>
                                     <td data-label="Nomor Lot"><span class="badge bg-primary">{{ $r->nomor_lot }}</span></td>
                                     <td data-label="Nama Produk" class="fw-bold">{{ $r->nama_produk }}</td>
                                     <td data-label="Sertifikat" class="col-sertifikat text-center">
@@ -496,6 +515,22 @@
                                                        title="{{ $hasOutlier ? 'Lakukan Uji Ulang (Retest)' : ($hasDraft ? 'Lanjutkan Draft Verifikasi' : 'Lakukan Verifikasi Teknis') }}">
                                                         <i class="fas {{ $hasOutlier ? 'fa-redo' : ($hasDraft ? 'fa-edit' : 'fa-flask') }}"></i>
                                                         {{ $hasOutlier ? 'Uji Ulang (Retest)' : ($hasDraft ? 'Lanjut Draft' : 'Mulai Uji Verifikasi') }}
+                                                    </a>
+                                                @endif
+
+                                                @elseif($r->verifikasiTeknis->isNotEmpty())
+                                                @php
+                                                    $hasCompletedCapa = $r->verifikasiTeknis
+                                                        ->where('status_evaluasi', 'outlier')
+                                                        ->where('status_investigasi', 'selesai_investigasi')
+                                                        ->isNotEmpty();
+                                                @endphp
+                                                @if(!$hasCompletedCapa)
+                                                    <a href="{{ route('crm-katalog.verifikasi-teknis.form', $r->id) }}"
+                                                       class="btn btn-sm btn-warning text-dark shadow-sm mb-1"
+                                                       style="font-size: 0.72rem;"
+                                                       title="Edit Hasil Verifikasi Teknis">
+                                                        <i class="fas fa-edit"></i> Edit Verif. Teknis
                                                     </a>
                                                 @endif
                                             @endif
@@ -629,9 +664,9 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    @forelse($dataMentahList as $index => $mentah)
+                                                    @forelse($dataMentahList as $mentah)
                                                     <tr>
-                                                        <td rowspan="2" class="fw-bold bg-light">{{ $index + 1 }}</td>
+                                                        <td rowspan="2" class="fw-bold bg-light">{{ $loop->iteration }}</td>
                                                         <td class="fw-bold text-start ps-3">Simplo</td>
                                                         @if(in_array($code, ['IM','RM']))
                                                             <td>{{ $mentah['mentah']['m1_1'] ?? '-' }}</td>
@@ -767,10 +802,28 @@
                         </div>
                     </div>
 
+                <div class="d-flex justify-content-end gap-2 mb-2">
+                    <form action="{{ route('qc-crm.archive') }}" method="POST" id="formArchiveHarianCrm" class="d-inline">
+                        @csrf
+                        <input type="hidden" name="unarchive" value="{{ !empty($isArsip) ? '1' : '0' }}">
+                        <div id="archive-inputs-hariancrm"></div>
+                        <button type="submit" id="btnArchiveHarianCrm" class="btn btn-sm {{ !empty($isArsip) ? 'btn-success' : 'btn-warning text-dark' }} d-none">
+                            <i class="fas {{ !empty($isArsip) ? 'fa-box-open' : 'fa-archive' }} me-1"></i>
+                            {{ !empty($isArsip) ? 'Keluarkan dari Arsip' : 'Arsipkan Terpilih' }}
+                        </button>
+                    </form>
+                    @if(!empty($isArsip))
+                        <a href="{{ route('qc-crm.index', ['tab' => 'harian']) }}" class="btn btn-sm btn-primary"><i class="fas fa-arrow-left me-1"></i> Data Aktif</a>
+                    @else
+                        <a href="{{ route('qc-crm.index', ['tab' => 'harian', 'arsip' => 1]) }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-archive me-1"></i> Lihat Arsip</a>
+                    @endif
+                </div>
+
                     <div class="table-responsive">
                         <table class="table table-bordered table-striped table-hover align-middle mb-0 table-qc table-stack" id="tableHarianCRM">
                             <thead>
                                 <tr>
+                                    <th class="text-center" style="width: 35px;"><input type="checkbox" class="form-check-input" id="checkAllHarianCrm"></th>
                                     <th>Tanggal Uji</th>
                                     <th>No. Lembar Kerja</th>
                                     <th>Botol CRM (Lot)</th>
@@ -784,6 +837,7 @@
                             <tbody>
                                 @foreach($kegiatanList as $log)
                                 <tr>
+                                    <td class="text-center"><input type="checkbox" class="form-check-input chk-hariancrm" value="{{ $log->id }}"></td>
                                     <td data-label="Tanggal Uji"
                                         data-order="{{ $log->tanggal_uji->format('Y-m-d') }}"
                                         data-periode="{{ $log->tanggal_uji->format('Y-m') }}">{{ $log->tanggal_uji->format('d-m-Y') }}</td>
@@ -829,6 +883,11 @@
                                         @elseif($log->status_evaluasi === 'draft')
                                             <a href="{{ route('qc-crm.create', ['resume' => 1, 'crm_id' => $log->crm_katalog_id]) }}" class="btn btn-sm btn-warning fw-bold shadow-sm" style="font-size: 0.72rem;">
                                                 <i class="fas fa-edit me-1"></i> Lanjutkan Draft
+                                            </a>
+                                        @endif
+                                        @if($log->status_evaluasi !== 'draft' && !($log->status_evaluasi === 'outlier' && $log->status_investigasi === 'selesai_investigasi'))
+                                            <a href="{{ route('qc-crm.edit', $log->id) }}" class="btn btn-sm btn-warning text-dark ms-1 py-0 px-2 shadow-sm" title="Edit Data">
+                                                <i class="fas fa-edit"></i>
                                             </a>
                                         @endif
                                     </td>
@@ -1019,8 +1078,8 @@ $(function () {
         const filterPeriode = $('#filterPeriode').val();
 
         const rowNode    = tableHarian.row(dataIndex).node();
-        const rowPeriode = $(rowNode).find('td:eq(0)').data('periode');
-        const rowParam   = (data[3] || '').trim();
+        const rowPeriode = $(rowNode).find('td:eq(1)').data('periode');
+        const rowParam   = (data[4] || '').trim();
 
         if (filterParam && rowParam !== filterParam) return false;
         if (filterPeriode && rowPeriode !== filterPeriode) return false;
@@ -1375,5 +1434,37 @@ window.addEventListener('pageshow', function(event) {
         document.getElementById('chartTableBody').innerHTML = tbody;
     }
 })();
+
+function setupArchiveCheckbox(checkAllId, chkClass, inputContainerId, btnId) {
+    function sync() {
+        let checked = document.querySelectorAll('.' + chkClass + ':checked');
+        let container = document.getElementById(inputContainerId);
+        let btn = document.getElementById(btnId);
+        if (!container || !btn) return;
+        container.innerHTML = '';
+        checked.forEach(cb => {
+            let inp = document.createElement('input');
+            inp.type = 'hidden';
+            inp.name = 'ids[]';
+            inp.value = cb.value;
+            container.appendChild(inp);
+        });
+        btn.classList.toggle('d-none', checked.length === 0);
+    }
+    let checkAll = document.getElementById(checkAllId);
+    if (checkAll) {
+        checkAll.addEventListener('change', function() {
+            document.querySelectorAll('.' + chkClass).forEach(cb => cb.checked = this.checked);
+            sync();
+        });
+    }
+    document.addEventListener('change', function(e) {
+        if (e.target.classList.contains(chkClass)) sync();
+    });
+}
+
+setupArchiveCheckbox('checkAllKatalog', 'chk-katalog', 'archive-inputs-katalog', 'btnArchiveKatalog');
+setupArchiveCheckbox('checkAllHarianCrm', 'chk-hariancrm', 'archive-inputs-hariancrm', 'btnArchiveHarianCrm');
+
 </script>
 @endsection

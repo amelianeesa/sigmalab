@@ -58,10 +58,9 @@
                             }
                         @endphp
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link fw-bold {{ $index === 0 ? 'active' : '' }} {{ $isLulus ? 'disabled bg-light' : '' }}"
+                            <button class="nav-link fw-bold {{ $index === 0 ? 'active' : '' }}"
                                     data-bs-toggle="tab" data-bs-target="#pane-{{ $pid }}"
-                                    type="button" role="tab"
-                                    {{ $isLulus ? 'disabled' : '' }}>
+                                    type="button" role="tab">
                                 {{ $code }}
                                 @if($isLulus)
                                     <i class="fas fa-check-circle text-success ms-1" title="Sudah Lulus (Inlier)"></i>
@@ -105,11 +104,12 @@
                                 }
                             }
 
-                            // Mendapatkan baris data json
                             $rawData = $riwayat ? $riwayat->data_mentah : null;
                             $draftRows = is_string($rawData) ? json_decode($rawData, true) : $rawData;
                             if (!$draftRows || !is_array($draftRows)) {
                                 $draftRows = [[]]; 
+                            } else {
+                                $draftRows = array_values($draftRows);
                             }
 
                             // JIKA HASILNYA OUTLIER, otomatis tambah 1 baris kosong di bawahnya
@@ -281,7 +281,7 @@
 
                             @include('partials.modal-panduan-inhouse', ['pid' => $pid, 'code' => $code])
                             
-                            @if($isLulus)
+                            @if(false)
                                 <div class="alert alert-success m-4 py-5 text-center border-0 shadow-sm rounded">
                                     <i class="fas fa-check-circle fa-4x text-success mb-3"></i>
                                     <h4 class="fw-bold text-dark">Parameter Sudah Lulus Verifikasi</h4>
@@ -348,17 +348,13 @@
                                         
                                         @foreach($draftRows as $rIndex => $mentah)
                                         @php
-                                            // Semua baris sebelum baris terakhir akan otomatis terkunci sebagai riwayat Outlier
-                                            $isHistoricalOutlier = false;
-                                            if ($rIndex < count($draftRows) - 1) {
-                                                $isHistoricalOutlier = true;
-                                            }
+                                            $isHistoricalOutlier = !$loop->last;
                                             $ro = $isHistoricalOutlier ? 'readonly tabindex="-1"' : '';
                                         @endphp
-                                        <tbody class="crm-tbody {{ $isHistoricalOutlier ? 'historical-outlier' : '' }}" data-index="{{ $rIndex }}">
+                                        <tbody class="crm-tbody {{ $isHistoricalOutlier ? 'historical-outlier' : '' }}" data-index="{{ $loop->index }}">
                                             <tr class="row-entry simplo-row" data-type="simplo">
                                                 <td rowspan="2" class="align-middle fw-bold">
-                                                    <span class="pengujian-no">{{ $rIndex + 1 }}</span>
+                                                    <span class="pengujian-no">{{ $loop->iteration }}</span>
                                                     @if($isHistoricalOutlier)
                                                         <br><span class="badge bg-danger mt-1 badge-outlier">Outlier</span>
                                                     @endif
