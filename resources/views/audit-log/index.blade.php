@@ -318,22 +318,24 @@
             <form action="{{ route('audit-log.index') }}" method="GET" class="row g-2 align-items-center" id="filter-form">
                 <div class="col-md-4">
                     @php
-                    $eventLabels = [
-                        '' => '-- Semua Event --',
-                        'login' => 'Login',
-                        'logout' => 'Logout',
-                        'created' => 'Created',
-                        'updated' => 'Updated',
-                        'deleted' => 'Deleted',
-                    ];
-                        $selectedEvent = request('event', '');
+                        $eventLabels = [
+                            '' => '-- Semua Event --',
+                            'login' => 'Login',
+                            'logout' => 'Logout',
+                            'created' => 'Created',
+                            'updated' => 'Updated',
+                            'deleted' => 'Deleted',
+                            'restored' => 'Restored',
+                            'download' => 'Download',
+                        ];
+                        $selectedEvent = (string) request('event', '');
                     @endphp
                     <div class="filter-select" id="selectEvent">
                         <input type="hidden" name="event" value="{{ $selectedEvent }}">
                         <button type="button" class="filter-select-trigger">{{ $eventLabels[$selectedEvent] ?? '-- Semua Event --' }}</button>
                         <ul class="filter-select-options">
                             @foreach($eventLabels as $value => $label)
-                                <li data-value="{{ $value }}" class="{{ $selectedEvent === $value ? 'selected' : '' }}">{{ $label }}</li>
+                                <li data-value="{{ $value }}" class="{{ $selectedEvent === (string) $value ? 'selected' : '' }}">{{ $label }}</li>
                             @endforeach
                         </ul>
                     </div>
@@ -393,6 +395,10 @@
                                         <span class="badge bg-warning text-dark badge-custom-size">Updated</span>
                                     @elseif($log->event === 'deleted')
                                         <span class="badge bg-danger badge-custom-size">Deleted</span>
+                                    @elseif($log->event === 'restored')
+                                        <span class="badge bg-primary badge-custom-size">Restored</span>
+                                    @elseif($log->event === 'download')
+                                        <span class="badge bg-dark badge-custom-size">Download</span>
                                     @else
                                         <span class="badge bg-secondary badge-custom-size">{{ ucfirst($log->event) }}</span>
                                     @endif
@@ -400,8 +406,8 @@
                                 <td class="text-start">{{ $log->description }}</td>
                                 <td class="text-center">
                                     @php
-                                        $modelPath = explode('\\', $log->subject_type);
-                                        $modelName = end($modelPath);
+                                        $modelPath = $log->subject_type ? explode('\\', $log->subject_type) : [];
+                                        $modelName = count($modelPath) > 0 ? end($modelPath) : '-';
                                     @endphp
                                     <span class="badge bg-light text-dark border badge-custom-size">{{ $modelName ?: '-' }}</span>
                                 </td>

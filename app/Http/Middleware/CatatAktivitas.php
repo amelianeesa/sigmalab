@@ -12,15 +12,24 @@ class CatatAktivitas
         'created' => 'Menambahkan data',
         'updated' => 'Mengubah data',
         'deleted' => 'Menghapus data',
-        'unduh' => 'Mengunduh berkas',
+        'restored' => 'Memulihkan data',
+        'download' => 'Mengunduh berkas',
     ];
+
+    private const KUNCI_PEMULIHAN = ['restore', 'pulihkan', 'pemulihan', 'memulihkan', 'recover'];
+
+    private const KUNCI_UNDUH_LANGSUNG = ['unduh', 'download'];
+
+    private const KUNCI_UNDUH_GET = ['pdf', 'excel', 'word', 'export', 'cetak', 'print'];
 
     public function handle(Request $request, Closure $next)
     {
         $response = $next($request);
 
         $route = (string) $request->route()?->getName();
-        $unduh = $request->isMethod('get') && Str::contains($route, ['pdf', 'excel', 'word', 'export', 'cetak', 'download', 'print']);
+        $routeKecil = Str::lower($route);
+        $unduh = Str::contains($routeKecil, self::KUNCI_UNDUH_LANGSUNG)
+            || ($request->isMethod('get') && Str::contains($routeKecil, self::KUNCI_UNDUH_GET));
         $aksi = in_array($request->method(), ['POST', 'PUT', 'PATCH', 'DELETE']);
         $berhasil = ($response->isSuccessful() || $response->isRedirection()) && empty($response->exception);
         $dilewati = Str::is(['login*', 'logout', 'notifikasi.*', 'password.*'], $route);
@@ -29,7 +38,7 @@ class CatatAktivitas
             return $response;
         }
 
-        $gagal = $aksi && $request->hasSession() && $request->session()->has('error');
+        $gagal = $aksi && !$unduh && $request->hasSession() && $request->session()->has('error');
 
         if ($request->attributes->get('log_tercatat') || $gagal) {
             return $response;
@@ -40,7 +49,7 @@ class CatatAktivitas
                 ->reject(fn($nilai, $kunci) => Str::contains(Str::lower((string) $kunci), ['password', 'token', '_method']))
                 ->all();
 
-            $event = $unduh ? 'unduh' : $this->tentukanEvent($request, Str::lower($route));
+            $event = $unduh ? 'download' : $this->tentukanEvent($request, $routeKecil);
 
             activity('default')
                 ->event($event)
@@ -62,11 +71,15 @@ class CatatAktivitas
 
     private function tentukanEvent(Request $request, string $route): string
     {
+        if (Str::contains($route, self::KUNCI_PEMULIHAN)) {
+            return 'restored';
+        }
+
         if ($request->isMethod('delete') || Str::contains($route, ['destroy', 'hapus'])) {
             return 'deleted';
         }
 
-        $ubah = ['update', 'approve', 'reject', 'terima', 'arsip', 'tampilkan', 'aktifkan', 'batal', 'kembali', 'restore', 'unlock', 'override', 'switch'];
+        $ubah = ['update', 'approve', 'reject', 'terima', 'arsip', 'tampilkan', 'aktifkan', 'batal', 'kembali', 'unlock', 'override', 'switch'];
 
         if ($request->isMethod('put') || $request->isMethod('patch') || Str::contains($route, $ubah)) {
             return 'updated';

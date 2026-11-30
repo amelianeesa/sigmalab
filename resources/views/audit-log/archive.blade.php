@@ -238,6 +238,8 @@
                         'created' => 'Created',
                         'updated' => 'Updated',
                         'deleted' => 'Deleted',
+                        'restored' => 'Restored',
+                        'download' => 'Download',
                     ];
                     $selectedEvent = (string) request('event', '');
 
@@ -342,6 +344,10 @@
                                         <span class="badge bg-warning text-dark badge-custom-size">Updated</span>
                                     @elseif($log->event === 'deleted')
                                         <span class="badge bg-danger badge-custom-size">Deleted</span>
+                                    @elseif($log->event === 'restored')
+                                        <span class="badge bg-primary badge-custom-size">Restored</span>
+                                    @elseif($log->event === 'download')
+                                        <span class="badge bg-dark badge-custom-size">Download</span>
                                     @else
                                         <span class="badge bg-secondary badge-custom-size">{{ ucfirst($log->event) }}</span>
                                     @endif

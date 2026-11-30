@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\AuditlogArchive;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
@@ -23,6 +24,8 @@ class PencatatModel
         'Spatie\\Activitylog\\Traits\\LogsActivity',
     ];
 
+    private const ABAIKAN = [];
+
     public static function catat(string $event, Model $model): void
     {
         if ($event === 'created' && $model instanceof Activity) {
@@ -30,6 +33,10 @@ class PencatatModel
         }
 
         if (app()->runningInConsole() || self::dilewati($model)) {
+            return;
+        }
+
+        if ($event === 'updated' && self::hanyaPemulihan($model)) {
             return;
         }
 
@@ -68,11 +75,43 @@ class PencatatModel
         }
     }
 
+    public static function catatUnduh(Model $model, ?string $nama = null): void
+    {
+        try {
+            $log = activity('default')->event('download');
+
+            if (is_numeric($model->getKey())) {
+                $log->performedOn($model);
+            }
+
+            $log->log('Mengunduh ' . class_basename($model) . ($nama ? ': ' . $nama : ''));
+
+            request()->attributes->set('log_tercatat', true);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
+    private static function hanyaPemulihan(Model $model): bool
+    {
+        if (!in_array(SoftDeletes::class, class_uses_recursive($model))) {
+            return false;
+        }
+
+        $kolom = $model->getDeletedAtColumn();
+        $berubah = array_keys($model->getChanges());
+
+        return in_array($kolom, $berubah, true)
+            && $model->{$kolom} === null
+            && array_diff($berubah, [$kolom, 'updated_at']) === [];
+    }
+
     private static function dilewati(Model $model): bool
     {
         return $model instanceof Activity
             || $model instanceof AuditlogArchive
             || $model instanceof DatabaseNotification
+            || in_array(get_class($model), self::ABAIKAN, true)
             || Str::contains($model->getTable(), ['activity_log', 'audit_log'])
             || array_intersect(self::TRAIT_LOG, class_uses_recursive($model)) !== [];
     }
