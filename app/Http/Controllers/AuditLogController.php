@@ -2,25 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Spatie\Activitylog\Models\Activity;
 
 class AuditLogController extends Controller
 {
-    private function logAktif()
+    private function logAktif(): Builder
     {
-        return Activity::where(function ($q) {
-            $q->where('log_name', 'default')
-              ->orWhere('log_name', 'auth')
-              ->orWhere('subject_type', 'like', '%Alat%')
-              ->orWhere('subject_type', 'like', '%RiwayatPerbaikanAlat%')
-              ->orWhere('subject_type', 'like', '%SampelInhouse%')
-              ->orWhere('subject_type', 'like', '%QcHarian%')
-              ->orWhere('subject_type', 'like', '%Crm%')
-              ->orWhere('subject_type', 'like', '%UjiBanding%')
-              ->orWhereNull('subject_type');
-        });
+        return Activity::query();
     }
 
     private function bolehHapus()
@@ -30,7 +21,7 @@ class AuditLogController extends Controller
 
     public function index(Request $request)
     {
-        $query = $this->logAktif()->with('causer')->latest();
+        $query = $this->logAktif()->with('causer')->latest()->latest('id');
 
         if ($request->filled('event')) {
             $query->where('event', $request->event);
@@ -44,11 +35,12 @@ class AuditLogController extends Controller
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('description', 'like', "%{$search}%")
-                  ->orWhere('properties', 'like', "%{$search}%");
+                  ->orWhere('properties', 'like', "%{$search}%")
+                  ->orWhere('attribute_changes', 'like', "%{$search}%");
             });
         }
 
-        $logs = $query->paginate(15);
+        $logs = $query->paginate(15)->withQueryString();
 
         return view('audit-log.index', compact('logs'));
     }
@@ -57,9 +49,7 @@ class AuditLogController extends Controller
     {
         $log = Activity::with(['causer.personil', 'causer.role'])->findOrFail($id);
 
-        $batchLogs = $log->batch_uuid
-            ? Activity::where('batch_uuid', $log->batch_uuid)->with(['causer.personil', 'causer.role'])->get()
-            : collect([$log]);
+        $batchLogs = collect([$log]);
 
         return view('audit-log.show', compact('log', 'batchLogs'));
     }
