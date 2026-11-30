@@ -26,13 +26,27 @@ class PencatatModel
 
     private const ABAIKAN = [];
 
+    private static bool $jeda = false;
+
+    public static function tanpaCatat(callable $aksi): mixed
+    {
+        $sebelumnya = self::$jeda;
+        self::$jeda = true;
+
+        try {
+            return $aksi();
+        } finally {
+            self::$jeda = $sebelumnya;
+        }
+    }
+
     public static function catat(string $event, Model $model): void
     {
         if ($event === 'created' && $model instanceof Activity) {
             request()->attributes->set('log_tercatat', true);
         }
 
-        if (app()->runningInConsole() || self::dilewati($model)) {
+        if (self::$jeda || app()->runningInConsole() || self::dilewati($model)) {
             return;
         }
 
@@ -85,6 +99,23 @@ class PencatatModel
             }
 
             $log->log('Mengunduh ' . class_basename($model) . ($nama ? ': ' . $nama : ''));
+
+            request()->attributes->set('log_tercatat', true);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
+    public static function catatPemulihan(?Model $model, string $keterangan): void
+    {
+        try {
+            $log = activity('default')->event('restored');
+
+            if ($model && is_numeric($model->getKey())) {
+                $log->performedOn($model);
+            }
+
+            $log->log($keterangan);
 
             request()->attributes->set('log_tercatat', true);
         } catch (\Throwable $e) {
