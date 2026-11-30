@@ -509,6 +509,9 @@
                                     @endif
                                 </td>
                                 <td class="text-center text-nowrap">
+                                    <a href="{{ route('qc-harian.chart', $param->parameter_uji_id) }}" class="btn btn-corporate-blue btn-sm aksi-btn shadow-sm" title="Control Chart">
+                                        <i class="fas fa-chart-line me-1"></i> Control Chart
+                                    </a>
                                     @if($isLocked)
                                         @php
                                             $lockedLog = \App\Models\QcHarian::where('sampel_inhouse_id', $activeBatch->sampel_inhouse_id)
@@ -517,11 +520,9 @@
                                                 ->where('status_investigasi', 'menunggu_investigasi')
                                                 ->latest('id')->first();
                                         @endphp
-                                        <a href="{{ route('qc-harian.investigasi', $lockedLog->id) }}" class="btn btn-sm btn-outline-danger" title="Lakukan Investigasi">
+                                        <a href="{{ route('qc-harian.investigasi', $lockedLog->id) }}" class="btn btn-sm btn-outline-danger ms-1" title="Lakukan Investigasi">
                                             <i class="fas fa-search me-1"></i> Investigasi
                                         </a>
-                                    @else
-                                        <a href="{{ route('qc-harian.chart', $param->parameter_uji_id) }}" class="btn btn-corporate-blue btn-sm aksi-btn shadow-sm" title="Control Chart"><i class="fas fa-chart-line me-1"></i> Control Chart</a>
                                     @endif
                                 </td>
                             </tr>
@@ -564,6 +565,41 @@
                     <option value="{{ $y }}">{{ $y }}</option>
                 @endfor
             </select>
+            <select id="filterStatus" class="form-select form-select-sm">
+                <option value="">Semua Status</option>
+                <option value="Outlier">Perlu Investigasi (Outlier)</option>
+                <option value="Selesai">Aman / Inlier</option>
+                <option value="DRAFT">Draft</option>
+            </select>
+
+            <form action="{{ route('qc-harian.archive') }}" method="POST" id="formArchive" class="d-inline">
+                @csrf
+                <input type="hidden" name="unarchive" value="{{ !empty($isArsip) ? '1' : '0' }}">
+                <div id="archive-inputs"></div>
+                <button type="submit" id="btnArchiveSelected" class="btn btn-sm {{ !empty($isArsip) ? 'btn-success' : 'btn-warning text-dark' }} d-none text-nowrap">
+                    <i class="fas {{ !empty($isArsip) ? 'fa-box-open' : 'fa-archive' }} me-1"></i>
+                    {{ !empty($isArsip) ? 'Keluarkan dari Arsip' : 'Arsipkan Terpilih' }}
+                </button>
+            </form>
+
+            @if(!empty($isArsip))
+                <select class="form-select form-select-sm" style="width: auto;"
+                    onchange="window.location.href='{{ route('qc-harian.index', ['arsip' => 1]) }}&tahun=' + this.value">
+                    <option value="">Semua Tahun Arsip (&lt; {{ date('Y') }})</option>
+                    @for($y = date('Y') - 1; $y >= date('Y') - 5; $y--)
+                        <option value="{{ $y }}" {{ ($tahunArsip ?? '') == $y ? 'selected' : '' }}>
+                            Arsip Tahun {{ $y }}
+                        </option>
+                    @endfor
+                </select>
+                <a href="{{ route('qc-harian.index') }}" class="btn btn-sm btn-primary text-nowrap">
+                    <i class="fas fa-arrow-left me-1"></i> Data Tahun Ini ({{ date('Y') }})
+                </a>
+            @else
+                <a href="{{ route('qc-harian.index', ['arsip' => 1]) }}" class="btn btn-sm btn-outline-secondary text-nowrap">
+                    <i class="fas fa-archive me-1"></i> Lihat Arsip (&lt; {{ date('Y') }})
+                </a>
+            @endif
         </div>
     </div>
     <div class="card shadow-sm border-0">
@@ -575,6 +611,10 @@
                 <table class="table table-hover table-corporate align-middle mb-0 tbl-riwayat" id="tableRiwayat">
                     <thead>
                         <tr>
+                            <th class="text-center" style="width: 35px;">
+                                <input type="checkbox" class="form-check-input" id="checkAllArsip">
+                            </th>
+                            <th class="text-center" style="width: 50px;">No</th>
                             <th class="ps-4">Tanggal Uji</th>
                             <th>Nama Sampel</th>
                             <th>Analis</th>
@@ -591,6 +631,10 @@
                                 $htmlId = \Illuminate\Support\Str::slug($groupId);
                             @endphp
                             <tr>
+                                <td class="text-center">
+                                    <input type="checkbox" class="form-check-input chk-arsip" value="{{ $logs->pluck('id')->implode(',') }}">
+                                </td>
+                                <td class="text-center">{{ $loop->iteration }}</td>
                                 <td class="ps-4 fw-bold">{{ \Carbon\Carbon::parse($first->tanggal_uji)->format('d M Y') }}</td>
                                 <td>{{ $first->data_mentah['nama_sampel_uji'] ?? '-' }}</td>
                                 <td>{{ $first->analis ? $first->analis->username : '-' }}</td>
@@ -680,6 +724,13 @@
                                                                     title="Lihat Kalkulasi">
                                                                 <i class="fas fa-calculator"></i>
                                                             </button>
+
+                                                                    @if(!($log->status_evaluasi === 'outlier' && $log->status_investigasi === 'selesai_investigasi'))
+                                                                        <a href="{{ route('qc-harian.edit', $log->id) }}" class="btn btn-sm btn-warning text-dark py-0 px-2 shadow-sm ms-1" title="Edit Data">
+                                                                            <i class="fas fa-edit"></i>
+                                                                        </a>
+                                                                    @endif
+
                                                                     @if($log->status_evaluasi === 'outlier')
                                                                         @if($log->status_investigasi === 'menunggu_investigasi')
                                                                             <a href="{{ route('qc-harian.investigasi', $log->id) }}" class="btn btn-sm btn-danger text-white py-0 px-2 shadow-sm ms-1" title="Form Investigasi">
@@ -987,9 +1038,13 @@
         $.fn.dataTable.ext.search.push(function(settings, data, dataIndex) {
             let filterBulan = $('#filterBulan').val();
             let filterTahun = $('#filterTahun').val();
-            let dateStr = data[0] || ""; 
+            let filterStatus = $('#filterStatus').val();
+            let dateStr = data[2] || ""; 
+            let statusStr = data[5] || "";
+
             if (filterBulan && !dateStr.includes(filterBulan)) return false;
             if (filterTahun && !dateStr.includes(filterTahun)) return false;
+            if (filterStatus && !statusStr.toLowerCase().includes(filterStatus.toLowerCase())) return false;
             return true;
         });
 
@@ -1012,9 +1067,29 @@
             }
         });
 
-        $('#filterBulan, #filterTahun').on('change', function() {
+        $('#filterBulan, #filterTahun, #filterStatus').on('change', function() {
             table.draw();
         });
+
+        function syncArchiveBtn() {
+            let checked = $('.chk-arsip:checked');
+            let container = $('#archive-inputs').empty();
+            checked.each(function() {
+                container.append(`<input type="hidden" name="ids[]" value="${$(this).val()}">`);
+            });
+            if (checked.length > 0) {
+                $('#btnArchiveSelected').removeClass('d-none');
+            } else {
+                $('#btnArchiveSelected').addClass('d-none');
+            }
+        }
+
+        $('#checkAllArsip').on('change', function() {
+            $('.chk-arsip').prop('checked', this.checked);
+            syncArchiveBtn();
+        });
+
+        $(document).on('change', '.chk-arsip', syncArchiveBtn);
 
         $('#tableRiwayat tbody').on('click', 'button.btn-expand', function () {
             let tr = $(this).closest('tr');
