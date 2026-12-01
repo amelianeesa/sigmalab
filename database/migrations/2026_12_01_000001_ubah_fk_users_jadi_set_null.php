@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -23,10 +24,30 @@ return new class extends Migration
         ['sampel_inhouse', 'dipreparasi_oleh', 'sampel_inhouse_dipreparasi_oleh_foreign'],
     ];
 
+    private function lepasForeignKey(string $tabel, string $kolom): void
+    {
+        $daftar = DB::table('information_schema.KEY_COLUMN_USAGE')
+            ->selectRaw('CONSTRAINT_NAME as nama')
+            ->where('TABLE_SCHEMA', DB::getDatabaseName())
+            ->where('TABLE_NAME', $tabel)
+            ->where('COLUMN_NAME', $kolom)
+            ->where('REFERENCED_TABLE_NAME', 'users')
+            ->pluck('nama');
+
+        foreach ($daftar as $nama) {
+            DB::statement("ALTER TABLE `{$tabel}` DROP FOREIGN KEY `{$nama}`");
+        }
+    }
+
     public function up(): void
     {
         foreach ($this->relasi as [$tabel, $kolom, $nama]) {
-            DB::statement("ALTER TABLE `{$tabel}` DROP FOREIGN KEY `{$nama}`");
+            if (!Schema::hasTable($tabel) || !Schema::hasColumn($tabel, $kolom)) {
+                continue;
+            }
+
+            $this->lepasForeignKey($tabel, $kolom);
+
             DB::statement("ALTER TABLE `{$tabel}` MODIFY `{$kolom}` BIGINT UNSIGNED NULL");
             DB::statement("ALTER TABLE `{$tabel}` ADD CONSTRAINT `{$nama}` FOREIGN KEY (`{$kolom}`) REFERENCES `users` (`users_id`) ON DELETE SET NULL");
         }
@@ -35,7 +56,12 @@ return new class extends Migration
     public function down(): void
     {
         foreach ($this->relasi as [$tabel, $kolom, $nama]) {
-            DB::statement("ALTER TABLE `{$tabel}` DROP FOREIGN KEY `{$nama}`");
+            if (!Schema::hasTable($tabel) || !Schema::hasColumn($tabel, $kolom)) {
+                continue;
+            }
+
+            $this->lepasForeignKey($tabel, $kolom);
+
             DB::statement("ALTER TABLE `{$tabel}` ADD CONSTRAINT `{$nama}` FOREIGN KEY (`{$kolom}`) REFERENCES `users` (`users_id`)");
         }
     }
