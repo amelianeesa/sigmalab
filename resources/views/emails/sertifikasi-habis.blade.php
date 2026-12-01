@@ -7,7 +7,7 @@
 <body style="font-family: Arial, sans-serif; background:#f4f4f4; padding:20px;">
     <div style="max-width:600px; margin:0 auto; background:#ffffff; border-radius:8px; overflow:hidden; border:1px solid #e0e0e0;">
 
-        <div style="background:#1e3a5f; padding:20px; color:#ffffff;">
+        <div style="background:#1a7fc4; padding:20px; color:#ffffff;">
             <h2 style="margin:0;">SIGMA-LAB</h2>
             <p style="margin:4px 0 0; font-size:14px;">Sistem Integrated General Management Analytics of Lab</p>
         </div>

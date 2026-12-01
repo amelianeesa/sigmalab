@@ -11,7 +11,7 @@
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px; background:#ffffff; border-radius:12px; overflow:hidden;">
 
                     <tr>
-                        <td style="background:#1d4c7a; padding:24px 28px;">
+                        <td style="background:#1a7fc4; padding:24px 28px;">
                             <span style="color:#ffffff; font-size:20px; font-weight:bold; letter-spacing:0.5px;">SIGMA-LAB</span><br>
                             <span style="color:rgba(255,255,255,0.85); font-size:13px;">Sistem Integrated General Management Analytics of Lab</span>
                         </td>
