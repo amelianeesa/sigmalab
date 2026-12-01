@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\LibraryCategory;
 use App\Models\LibraryDocument;
 use App\Models\LibraryLog;
-use App\Support\PencatatModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -231,22 +230,17 @@ class LibraryController extends Controller
     public function activate($id)
     {
         $document = LibraryDocument::where('is_active', false)->findOrFail($id);
+        $document->update([
+            'is_active' => true,
+            'updated_by' => auth()->id(),
+        ]);
 
-        PencatatModel::tanpaCatat(function () use ($document) {
-            $document->update([
-                'is_active' => true,
-                'updated_by' => auth()->id(),
-            ]);
-
-            LibraryLog::create([
-                'document_id' => $document->id,
-                'user_id' => auth()->id(),
-                'action' => 'aktifkan_kembali',
-                'keterangan' => 'Dokumen ditampilkan kembali pada daftar aktif.',
-            ]);
-        });
-
-        PencatatModel::catatPemulihan($document, 'Memulihkan dokumen: ' . $document->judul);
+        LibraryLog::create([
+            'document_id' => $document->id,
+            'user_id' => auth()->id(),
+            'action' => 'aktifkan_kembali',
+            'keterangan' => 'Dokumen ditampilkan kembali pada daftar aktif.',
+        ]);
 
         return redirect()->route('library.index')->with('success', 'Dokumen berhasil ditampilkan kembali.');
     }
@@ -284,27 +278,23 @@ class LibraryController extends Controller
 
         $jumlah = 0;
 
-        PencatatModel::tanpaCatat(function () use (&$jumlah) {
-            DB::transaction(function () use (&$jumlah) {
-                foreach (LibraryDocument::where('is_active', false)->get() as $document) {
-                    $document->update([
-                        'is_active' => true,
-                        'updated_by' => auth()->id(),
-                    ]);
+        DB::transaction(function () use (&$jumlah) {
+            foreach (LibraryDocument::where('is_active', false)->get() as $document) {
+                $document->update([
+                    'is_active' => true,
+                    'updated_by' => auth()->id(),
+                ]);
 
-                    LibraryLog::create([
-                        'document_id' => $document->id,
-                        'user_id' => auth()->id(),
-                        'action' => 'aktifkan_kembali',
-                        'keterangan' => 'Dokumen ditampilkan kembali melalui Tampilkan Semua.',
-                    ]);
+                LibraryLog::create([
+                    'document_id' => $document->id,
+                    'user_id' => auth()->id(),
+                    'action' => 'aktifkan_kembali',
+                    'keterangan' => 'Dokumen ditampilkan kembali melalui Tampilkan Semua.',
+                ]);
 
-                    $jumlah++;
-                }
-            });
+                $jumlah++;
+            }
         });
-
-        PencatatModel::catatPemulihan(null, 'Memulihkan ' . $jumlah . ' dokumen dari arsip melalui Tampilkan Semua');
 
         return redirect()->route('library.index')->with('success', $jumlah . ' dokumen berhasil ditampilkan kembali.');
     }
@@ -396,16 +386,12 @@ class LibraryController extends Controller
             abort(404, 'File tidak ditemukan.');
         }
 
-        PencatatModel::tanpaCatat(function () use ($document, $keterangan) {
-            LibraryLog::create([
-                'document_id' => $document->id,
-                'user_id' => auth()->id(),
-                'action' => 'download',
-                'keterangan' => $keterangan,
-            ]);
-        });
-
-        PencatatModel::catatUnduh($document, $filename);
+        LibraryLog::create([
+            'document_id' => $document->id,
+            'user_id' => auth()->id(),
+            'action' => 'download',
+            'keterangan' => $keterangan,
+        ]);
 
         return Storage::disk('public')->download($path, $filename);
     }
