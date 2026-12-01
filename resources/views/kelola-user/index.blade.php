@@ -46,8 +46,8 @@
             <a href="{{ route('sdm.index') }}" class="btn btn-outline-secondary btn-sm px-2.5 py-1 fw-semibold rounded-pill" style="font-size: 0.73rem;">
                 <i class="fas fa-arrow-left me-1"></i> Kembali
             </a>
-            <button type="button" class="btn btn-dark btn-sm px-2.5 py-1 fw-semibold rounded-pill" style="font-size: 0.73rem;" data-bs-toggle="modal" data-bs-target="#modalTambahUser">
-                <i class="fas fa-user-plus me-1"></i> Tambah Akun
+            <!-- <button type="button" class="btn btn-dark btn-sm px-2.5 py-1 fw-semibold rounded-pill" style="font-size: 0.73rem;" data-bs-toggle="modal" data-bs-target="#modalTambahUser">
+                <i class="fas fa-user-plus me-1"></i> Tambah Akun -->
             </button>
             <button type="button" id="btnHapusTerpilih" class="btn btn-warning btn-sm px-2.5 py-1 fw-semibold rounded-pill btn-hapus-terpilih" style="font-size: 0.73rem;" disabled>
                 <i class="fas fa-trash me-1"></i> Hapus Terpilih (<span id="jumlahTerpilih">0</span>)
