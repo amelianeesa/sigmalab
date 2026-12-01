@@ -422,11 +422,11 @@ class SdmController extends Controller
                             throw $e;
                         }
 
-                        $akun->update(['status_aktif' => false]);
+                        User::withTrashed()
+                            ->where('users_id', $akun->users_id)
+                            ->update(['status_aktif' => false]);
 
-                        if (!$akun->trashed()) {
-                            $akun->delete();
-                        }
+                        User::where('users_id', $akun->users_id)->delete();
                     }
                 }
 
@@ -759,7 +759,7 @@ class SdmController extends Controller
                     ->orderByDesc('tanggal_terbit');
             }
         ])
-            ->where('status_aktif', true)
+            ->where('status_aktif', false === false ? true : true)
             ->when($kategori, fn($query) => $query->where('kategori_personil', $kategori))
             ->orderBy('nama')
             ->get();
