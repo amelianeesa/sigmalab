@@ -40,7 +40,13 @@ class CekSertifikasiKadaluwarsa extends Command
 
         foreach ($data as $item) {
             $personil = $item->personil;
-            $user = $personil?->user;
+
+            if (!$personil) {
+                $this->warn("Sertifikasi ID {$item->kompetensi_personil_id} ({$item->jenis_sertifikasi}) tidak punya data personil, dilewati.");
+                continue;
+            }
+
+            $user = $personil->user;
 
             $pesan = "Sertifikasi \"{$item->jenis_sertifikasi}\" milik {$personil->nama} akan habis masa berlakunya pada "
                 . $item->tanggal_berakhir->format('d-m-Y') . '.';

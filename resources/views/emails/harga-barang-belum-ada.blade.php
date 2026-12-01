@@ -19,7 +19,7 @@
             border: 1px solid #dcdcdc;
         }
         .header {
-            background: #1b3a5c; /* Disesuaikan dengan warna brand navy aplikasi */
+            background: #1a7fc4;
             padding: 24px 20px;
             color: #ffffff;
             text-align: center;
@@ -32,14 +32,14 @@
         .header p {
             margin: 6px 0 0;
             font-size: 12px;
-            color: #dbeafe;
+            color: #ffffff;
         }
         .content {
             padding: 24px 20px;
             color: #333333;
         }
         .content h3 {
-            color: #1b3a5c;
+            color: #1a7fc4;
             margin-top: 0;
             font-size: 16px;
             border-bottom: 2px solid #e2e8f0;
@@ -67,7 +67,7 @@
             text-align: center;
         }
         .data-table td.name {
-            color: #1b3a5c;
+            color: #1a7fc4;
             font-weight: bold;
         }
         .note {
@@ -82,7 +82,7 @@
         }
         .btn {
             display: inline-block;
-            background: #1b3a5c;
+            background: #1a7fc4;
             color: #ffffff !important;
             padding: 11px 22px;
             text-decoration: none;
@@ -139,7 +139,6 @@
             <p class="note">Mohon kepada bagian GA untuk segera melengkapi harga barang/bahan tersebut melalui sistem agar nilai persediaan dapat dihitung dengan benar.</p>
 
             <p class="btn-wrap">
-                <!-- Diarahkan ke route indeks data barang agar tidak 404 -->
                 <a href="{{ route('barang.index') }}" class="btn">Buka Data Barang Sekarang</a>
             </p>
 
