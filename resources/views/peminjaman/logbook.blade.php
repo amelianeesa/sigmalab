@@ -51,7 +51,7 @@
     .lb-status.wait { background: #fff4d6; color: #8a6100; border: 1px solid #f3dd9a; }
     .lb-status.done { background: #e7f1fb; color: #1b5fa8; border: 1px solid #b9d4f1; }
     .lb-status.no { background: #fdeaea; color: #b02a2a; border: 1px solid #f3bcbc; }
-    .lb-kembali-form { display: inline-flex; gap: 4px; align-items: center; }
+    .lb-kembali-form { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px; align-items: center; max-width: 100%; }
     .lb-kembali-form input[type=date] { width: 108px; font-size: 0.7rem; height: 26px; padding: 0 .35rem; }
     .lb-kembali-btn { height: 26px; padding: 0 9px; display: inline-flex; align-items: center; gap: 6px;
                       background: var(--sl-primary); border: 1px solid var(--sl-primary); color: #fff; border-radius: 6px;
@@ -73,7 +73,7 @@
     /* Desktop/tablet: lebar kolom dikunci supaya kolom Pekerjaan (tanpa lebar tetap) mendapat sisa ruang terbesar.
        Jika layar lebih sempit dari min-width, tabel bisa digeser kiri-kanan, bukan menghimpit Pekerjaan. */
     @media (min-width: 768px) {
-        .lb-table { table-layout: fixed; min-width: 900px; }
+        .lb-table { table-layout: fixed; min-width: 980px; }
         .lb-table td { overflow-wrap: anywhere; }
     }
 
@@ -126,8 +126,8 @@
             <thead class="text-center">
                 <tr>
                     <th style="width:36px;">No</th>
-                    <th style="width:88px;">Tanggal</th>
-                    <th style="width:175px;">Dikembalikan</th>
+                    <th style="width:100px;">Tanggal</th>
+                    <th style="width:225px;">Dikembalikan</th>
                     <th>Pekerjaan</th>
                     <th style="width:110px;">Petugas</th>
                     <th style="width:64px;">Paraf</th>
