@@ -245,6 +245,25 @@
             </div>
         </div>
 
+        @if($bisaKelola)
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2 px-1" style="font-size: 0.72rem;">
+                <div class="text-muted">
+                    <i class="fas fa-file-word me-1"></i> Template CV aktif:
+                    @if($templateCv)
+                        <strong class="text-dark">{{ $templateCv->nama_asli }}</strong>
+                        &middot; diunggah {{ $templateCv->created_at->translatedFormat('d M Y') }}
+                        oleh {{ $templateCv->pengunggah->personil->nama ?? $templateCv->pengunggah->username ?? 'pengguna terhapus' }}
+                    @else
+                        <strong class="text-dark">Template bawaan</strong> (belum pernah diganti)
+                    @endif
+                </div>
+                <button type="button" class="btn btn-outline-dark btn-sm py-0 px-2" style="font-size: 0.72rem;"
+                    data-bs-toggle="modal" data-bs-target="#modalTemplateCv">
+                    <i class="fas fa-exchange-alt me-1"></i> Ganti Template CV
+                </button>
+            </div>
+        @endif
+
         <div class="card mb-2 shadow-sm border-0">
             <div class="card-body p-2">
                 @if($bisaKelola)
@@ -701,7 +720,7 @@
                                             <label class="form-label small fw-semibold mb-0" style="font-size: 0.75rem;">
                                                 Upload CV <span class="text-muted fw-normal">(Opsional)</span>
                                             </label>
-                                            <a href="{{ asset('templates/' . rawurlencode('Template_CV_PT SUCOFINDO.docx')) }}"
+                                            <a href="{{ route('sdm.template-cv') }}"
                                                 download
                                                 class="small text-decoration-none" style="font-size: 0.7rem;">
                                                 <i class="fas fa-download me-1"></i> Unduh Template CV
@@ -853,8 +872,7 @@
                                     <span>{{ $label }}</span>
 
                                     <form action="{{ route('sdm.kategori.destroy', $kode) }}"
-                                        method="POST"
-                                        onsubmit="return confirm('Hapus kategori {{ $label }}?')">
+                                        method="POST">
 
                                         @csrf
                                         @method('DELETE')
@@ -865,7 +883,9 @@
 
                                         <button type="submit"
                                             class="btn btn-sm btn-outline-danger py-0 px-1"
-                                            title="Hapus kategori" style="font-size: 0.7rem;">
+                                            title="Hapus kategori" style="font-size: 0.7rem;"
+                                            data-swal-confirm="Kategori {{ $label }} akan dihapus."
+                                            data-swal-title="Hapus Kategori?" data-swal-ok="Ya, Hapus" data-swal-danger>
                                             <i class="fas fa-trash"></i>
                                         </button>
                                     </form>
@@ -1135,7 +1155,62 @@
         });
     </script>
 
+
+@if($bisaKelola)
+<div class="modal fade" id="modalTemplateCv" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h6 class="modal-title fw-bold mb-0"><i class="fas fa-file-word me-1"></i> Ganti Template CV</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="{{ route('sdm.template-cv.upload') }}" enctype="multipart/form-data" class="mb-3">
+                    @csrf
+                    <label class="form-label small fw-bold mb-1">File template baru <span class="text-danger">*</span></label>
+                    <input type="file" name="template_cv" class="form-control form-control-sm" accept=".docx,.doc" required>
+                    <div class="form-text" style="font-size:0.7rem;">Format .docx atau .doc, maksimal 5 MB. Template baru langsung dipakai semua personil saat mengunduh. Versi lama tetap tersimpan di riwayat.</div>
+                    <button type="submit" class="btn btn-sm btn-corporate-dark mt-2 px-3">Unggah &amp; Pakai</button>
+                </form>
+
+                @if($riwayatTemplateCv->isNotEmpty())
+                    <div class="small fw-bold mb-1">Riwayat template</div>
+                    <ul class="list-group list-group-flush small">
+                        @foreach($riwayatTemplateCv as $t)
+                            <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                                <div class="text-truncate">
+                                    <div class="text-truncate fw-semibold">{{ $t->nama_asli }}</div>
+                                    <div class="text-muted" style="font-size:0.68rem;">{{ $t->created_at->translatedFormat('d M Y H:i') }} &middot; {{ $t->pengunggah->personil->nama ?? $t->pengunggah->username ?? 'pengguna terhapus' }}</div>
+                                </div>
+                                @if($t->aktif)
+                                    <span class="badge bg-success">Aktif</span>
+                                @else
+                                    <div class="d-inline-flex gap-1 flex-shrink-0">
+                                        <form method="POST" action="{{ route('sdm.template-cv.aktifkan', $t->id) }}" class="m-0">
+                                            @csrf
+                                            <button type="submit" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size:0.68rem;">Pakai lagi</button>
+                                        </form>
+                                        <form method="POST" action="{{ route('sdm.template-cv.hapus', $t->id) }}" class="m-0">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2" style="font-size:0.68rem;" title="Hapus versi ini" aria-label="Hapus versi ini"
+                                                    data-swal-confirm="Template {{ $t->nama_asli }} akan dihapus dari riwayat dan filenya dihapus permanen."
+                                                    data-swal-title="Hapus Template CV?" data-swal-ok="Ya, Hapus" data-swal-danger><i class="fas fa-trash"></i></button>
+                                        </form>
+                                    </div>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
+        </div>
+    </div>
+</div>
+@endif
+
     @push('scripts')
+    @include('partials.swal-confirm')
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/id.js"></script>
     <script>

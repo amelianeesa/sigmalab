@@ -143,7 +143,7 @@
                                 <label class="form-label small fw-semibold mb-0" style="font-size: 0.73rem;">
                                     Ganti Dokumen CV <span class="text-muted fw-normal">(Opsional)</span>
                                 </label>
-                                <a href="{{ asset('templates/' . rawurlencode('Template_CV_PT SUCOFINDO.docx')) }}" download class="small text-decoration-none" style="font-size: 0.68rem;">
+                                <a href="{{ route('sdm.template-cv') }}" download class="small text-decoration-none" style="font-size: 0.68rem;">
                                     <i class="fas fa-download me-1"></i> Unduh Template CV
                                 </a>
                             </div>
