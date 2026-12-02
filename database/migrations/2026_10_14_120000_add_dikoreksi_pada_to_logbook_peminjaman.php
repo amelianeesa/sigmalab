@@ -2,25 +2,47 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Penanda bahwa tanggal dikembalikan sudah dikoreksi Koordinator.
- * Koreksi hanya diizinkan sekali; setelah terisi, tombol Koreksi hilang dan server menolak koreksi lagi.
- */
 return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('logbook_peminjaman', function (Blueprint $table) {
-            $table->timestamp('dikoreksi_pada')->nullable()->after('tgl_keputusan');
-        });
+        if (!Schema::hasTable('logbook_peminjaman')) {
+            return;
+        }
+
+        if (!Schema::hasColumn('logbook_peminjaman', 'tanggal_kembali')) {
+            Schema::table('logbook_peminjaman', function (Blueprint $table) {
+                $col = $table->date('tanggal_kembali')->nullable();
+                if (Schema::hasColumn('logbook_peminjaman', 'tanggal')) {
+                    $col->after('tanggal');
+                }
+            });
+        }
+
+        if (!Schema::hasColumn('logbook_peminjaman', 'rencana_kembali')) {
+            Schema::table('logbook_peminjaman', function (Blueprint $table) {
+                $col = $table->date('rencana_kembali')->nullable();
+                if (Schema::hasColumn('logbook_peminjaman', 'tanggal')) {
+                    $col->after('tanggal');
+                }
+            });
+
+            if (Schema::hasColumn('logbook_peminjaman', 'status')) {
+                DB::table('logbook_peminjaman')
+                    ->where('status', '!=', 'dikembalikan')
+                    ->whereNotNull('tanggal_kembali')
+                    ->update([
+                        'rencana_kembali' => DB::raw('tanggal_kembali'),
+                        'tanggal_kembali' => null,
+                    ]);
+            }
+        }
     }
 
     public function down(): void
     {
-        Schema::table('logbook_peminjaman', function (Blueprint $table) {
-            $table->dropColumn('dikoreksi_pada');
-        });
     }
 };
