@@ -126,7 +126,7 @@
 
                         <div class="col-md-6">
                             <label class="form-label small fw-semibold mb-1" style="font-size: 0.73rem;">
-                                Penempatan
+                                Divisi
                             </label>
                             <input type="text" name="jabatan" class="form-control form-control-sm py-1" value="{{ old('jabatan', $personil->jabatan) }}" required style="font-size: 0.75rem;">
                         </div>
