@@ -7,6 +7,8 @@
     .pj-status { font-size: 0.7rem; font-weight: 600; padding: 3px 8px; border-radius: 999px; display: inline-block; }
     .pj-status.tersedia { background: #e6f4ea; color: #1e7a3c; border: 1px solid #b7e0c3; }
     .pj-status.dipinjam { background: #fff4d6; color: #8a6100; border: 1px solid #f3dd9a; }
+    .pj-status.perbaikan { background: #fff4d6; color: #8a6100; border: 1px solid #f3dd9a; }
+    .pj-status.rusak { background: #fdeaea; color: #b02a2a; border: 1px solid #f3bcbc; }
     .pj-info { font-size: 0.8rem; min-height: 70px; }
     .pagination .page-link { font-size: 0.72rem; padding: 0.2rem 0.55rem; }
     @media (max-width: 575.98px) {
@@ -52,7 +54,13 @@
                         <div class="small text-muted mb-2">{{ $a->kode_alat }}</div>
 
                         <div class="pj-info text-dark">
-                            @if($aktif)
+                            @if($a->kondisi_barang !== 'baik')
+                                <span class="pj-status {{ $a->kondisi_barang === 'rusak' ? 'rusak' : 'perbaikan' }}">{{ $a->kondisi_barang === 'rusak' ? 'Rusak' : 'Dalam perbaikan' }}</span>
+                                <div class="mt-1 text-muted">Tidak dapat dipinjam sampai kondisinya baik.</div>
+                                @if($aktif)
+                                    <div class="mt-1 text-muted">Masih tercatat dipinjam: {{ $aktif->petugas }}</div>
+                                @endif
+                            @elseif($aktif)
                                 <span class="pj-status dipinjam">Sedang dipinjam</span>
                                 <div class="mt-1">{{ $aktif->petugas }} &ndash; {{ $aktif->pekerjaan }}</div>
                                 @if($aktif->rencana_kembali)
@@ -71,6 +79,9 @@
                                 <i class="fas fa-book me-1 text-muted"></i>{{ $r->total ?? 0 }} catatan
                                 @if(($r->menunggu ?? 0) > 0)
                                     <span class="badge bg-warning text-dark ms-1">{{ $r->menunggu }} menunggu</span>
+                                @endif
+                                @if(($r->verifikasi ?? 0) > 0)
+                                    <span class="badge bg-info text-dark ms-1">{{ $r->verifikasi }} perlu verifikasi</span>
                                 @endif
                             </span>
                             <span class="fw-semibold" style="color:var(--sl-primary);">Buka &rarr;</span>

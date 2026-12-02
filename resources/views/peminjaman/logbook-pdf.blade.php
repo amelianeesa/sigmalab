@@ -38,7 +38,7 @@
 @endphp
 
 @foreach($bagian as $idx => $b)
-    @php $alat = $b['alat']; $baris = $b['baris']; $total = max($baris->count(), 28); @endphp
+    @php $alat = $b['alat']; $baris = $b['baris']; $total = max($baris->count(), 1); // sesuai jumlah catatan; minimal satu baris kosong bila belum ada data @endphp
     <div class="{{ !$loop->last ? 'pb' : '' }}">
 
         <table class="hdr">
@@ -57,12 +57,13 @@
             <thead>
                 <tr>
                     <th style="width:24px;">No</th>
-                    <th style="width:80px;">Tanggal Dipinjam</th>
-                    <th style="width:80px;">Tanggal Kembali</th>
+                    <th style="width:66px;">Tanggal Dipinjam</th>
+                    <th style="width:66px;">Tanggal Kembali</th>
                     <th>Pekerjaan</th>
-                    <th style="width:90px;">Petugas</th>
+                    <th style="width:70px;">Petugas</th>
                     <th style="width:48px;">Paraf</th>
-                    <th style="width:80px;">Disetujui Oleh</th>
+                    <th style="width:70px;">Kondisi</th>
+                    <th style="width:72px;">Disetujui Oleh</th>
                 </tr>
             </thead>
             <tbody>
@@ -78,6 +79,14 @@
                         @php $pf = $r->paraf_pdf ?? null; @endphp
                         @if($pf && $pf['w'])<img src="{{ $pf['src'] }}" style="width:{{ $pf['w'] }}px; height:{{ $pf['h'] }}px;">
                         @elseif($pf)<img src="{{ $pf['src'] }}" style="height:20px;">
+                        @else &nbsp; @endif
+                    </td>
+                    <td style="font-size:8px;">
+                        @if($r && $r->sudahDiverifikasi())
+                            @if($r->kondisi_kembali)<b>{{ ['baik' => 'Baik', 'rusak' => 'Rusak', 'perbaikan' => 'Perlu perbaikan'][$r->kondisi_kembali] ?? $r->kondisi_kembali }}</b>@endif
+                            @if(!$r->kondisi_kembali)&nbsp;@endif
+                        @elseif($r && $r->status === 'dikembalikan')
+                            <i>Menunggu verifikasi</i>
                         @else &nbsp; @endif
                     </td>
                     <td class="c" style="font-size:8px;">

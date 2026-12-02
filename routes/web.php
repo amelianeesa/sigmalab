@@ -95,6 +95,11 @@ Route::middleware(['auth', 'force.password.change', 'workspace.resolve', 'pegawa
         Route::get('/competency-matrix', [SdmController::class, 'competencyMatrix'])->name('competency-matrix');
         Route::get('/competency-matrix/pdf', [SdmController::class, 'competencyMatrixPdf'])->name('competency-matrix.pdf');
 
+        Route::get('/template-cv', [SdmController::class, 'templateCv'])->name('template-cv');
+        Route::post('/template-cv', [SdmController::class, 'uploadTemplateCv'])->name('template-cv.upload');
+        Route::post('/template-cv/{templateId}/aktifkan', [SdmController::class, 'aktifkanTemplateCv'])->name('template-cv.aktifkan');
+        Route::delete('/template-cv/{templateId}', [SdmController::class, 'hapusTemplateCv'])->name('template-cv.hapus');
+
         Route::get('/{id}/edit', [SdmController::class, 'edit'])->name('edit');
         Route::put('/{id}', [SdmController::class, 'update'])->name('update');
         Route::delete('/{id}', [SdmController::class, 'destroy'])->name('destroy');
@@ -375,6 +380,7 @@ Route::middleware(['auth', 'force.password.change', 'workspace.resolve', 'pegawa
         Route::post('/catatan/{id}/batal', [$c, 'batal'])->name('batal');
         Route::post('/catatan/{id}/hapus', [$c, 'hapus'])->name('hapus');
         Route::post('/catatan/{id}/kembali', [$c, 'kembali'])->name('kembali');
+        Route::post('/catatan/{id}/verifikasi', [$c, 'verifikasi'])->name('verifikasi');
     });
 
     // Historical Penggunaan Bahan Acuan
