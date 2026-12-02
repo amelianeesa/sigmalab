@@ -55,7 +55,6 @@ return new class extends Migration
                         ->nullOnDelete();
                 });
             } catch (\Throwable $e) {
-                // Abaikan jika foreign key sudah ada
             }
         }
 
@@ -82,7 +81,7 @@ return new class extends Migration
                 $table->dropForeign(['diverifikasi_oleh']);
             });
         } catch (\Throwable $e) {
-            // Abaikan jika foreign key tidak ada
+            
         }
 
         $columns = array_filter(
