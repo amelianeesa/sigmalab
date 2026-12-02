@@ -88,6 +88,34 @@
         .flatpickr-input {
             background-color: #fff !important;
         }
+        #modalTambahPersonil .modal-dialog-scrollable {
+            height: auto;
+        }
+        #modalTambahPersonil .modal-dialog-scrollable .modal-content {
+            max-height: calc(100vh - 1rem);
+        }
+        @media (min-width: 576px) {
+            #modalTambahPersonil .modal-dialog-scrollable .modal-content {
+                max-height: calc(100vh - 3.5rem);
+            }
+        }
+        #modalTambahPersonil .modal-content > form {
+            display: flex;
+            flex-direction: column;
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow: hidden;
+        }
+        #modalTambahPersonil .modal-header,
+        #modalTambahPersonil .sl-modal-hero,
+        #modalTambahPersonil .modal-footer {
+            flex-shrink: 0;
+        }
+        #modalTambahPersonil .modal-body {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+        }
         .sdm-col-check {
             width: 36px;
             text-align: center;
@@ -299,7 +327,7 @@
                                 <th style="width: 85px;">No. Induk</th>
                                 <th style="width: 155px;">Nama Personil</th>
                                 <th style="width: 75px;">Kategori</th>
-                                <th style="width: 90px;">Penempatan</th>
+                                <th style="width: 90px;">Divisi</th>
                                 <th style="width: 80px;">Unit Kerja</th>
                                 <th style="width: 185px;">Sertifikasi Terakhir</th>
                                 <th style="width: 85px;">Masa Berlaku</th>
@@ -562,7 +590,7 @@
             aria-labelledby="modalTambahPersonilLabel"
             aria-hidden="true">
 
-            <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
                 <div class="modal-content border-0 shadow-lg rounded-3 overflow-hidden" style="font-size: 0.8rem; z-index: 1055;">
                     <form action="{{ route('sdm.store') }}"
                         method="POST"
@@ -648,7 +676,7 @@
 
                                     <div class="col-md-6">
                                         <label class="form-label small fw-semibold mb-1" style="font-size: 0.75rem;">
-                                            Penempatan
+                                            Divisi
                                         </label>
                                         <input type="text"
                                             name="jabatan"
@@ -671,7 +699,7 @@
                                     <div class="col-md-6">
                                         <div class="d-flex justify-content-between align-items-center mb-1">
                                             <label class="form-label small fw-semibold mb-0" style="font-size: 0.75rem;">
-                                                Upload CV
+                                                Upload CV <span class="text-muted fw-normal">(Opsional)</span>
                                             </label>
                                             <a href="{{ asset('templates/' . rawurlencode('Template_CV_PT SUCOFINDO.docx')) }}"
                                                 download
@@ -692,8 +720,11 @@
 
                             <div class="mt-3">
                                 <span class="fw-bold text-dark d-block mb-2 pb-1 border-bottom" style="font-size: 0.85rem;">
-                                    Sertifikasi & Pelatihan Terakhir
+                                    Sertifikasi & Pelatihan Terakhir <span class="text-muted fw-normal" style="font-size: 0.75rem;">(Opsional)</span>
                                 </span>
+                                <div class="form-text text-muted mt-0 mb-2" style="font-size: 0.65rem;">
+                                    Boleh dikosongkan dulu. Sertifikasi bisa ditambahkan nanti lewat tombol Riwayat.
+                                </div>
 
                                 <div class="row g-2">
                                     <div class="col-md-6">
