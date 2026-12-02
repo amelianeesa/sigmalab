@@ -321,7 +321,7 @@
                     </div>
                     <div class="col-12">
                         <label class="form-label fw-semibold">Persyaratan Penyimpanan</label>
-                        <textarea name="persyaratan_penyimpanan" class="form-control form-control-sm" rows="2" maxlength="2000" placeholder="Isi sesuai sertifikat CRM atau informasi produsen. Bila kosong akan ditulis: Tidak dinyatakan">{{ old('persyaratan_penyimpanan') }}</textarea>
+                        <textarea name="persyaratan_penyimpanan" class="form-control form-control-sm" rows="2" maxlength="2000" placeholder="Bila kosong akan ditulis: Tidak dinyatakan">{{ old('persyaratan_penyimpanan') }}</textarea>
                     </div>
                 </div>
             </div>
