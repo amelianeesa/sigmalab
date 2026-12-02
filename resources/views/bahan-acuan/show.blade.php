@@ -297,7 +297,7 @@
                                     <th>Kondisi Aktual</th>
                                     <th style="width: 155px;">Status Kesesuaian</th>
                                     <th>Tindak Lanjut (bila Tidak Sesuai)</th>
-                                    <th style="width: 150px;">Petugas (Nama/Paraf)</th>
+                                    <th style="width: 150px;">Petugas</th>
                                     @if($bisaKelola)
                                         <th style="width: 130px;">Aksi</th>
                                     @endif
