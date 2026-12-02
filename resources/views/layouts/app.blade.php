@@ -421,14 +421,16 @@
             </div>
 
             <ul class="list-unstyled components" id="sidebar-accordion" style="overflow-y: auto; max-height: calc(100vh - 80px);">
-                @php $wsAktif = session('workspace', 'LAB'); $isLabWs = $wsAktif === 'LAB'; @endphp
+                @php
+                    $wsAktif = session('workspace', 'LAB');
+                    $isLabWs = $wsAktif === 'LAB';
+                    $bolehLihat = fn (...$modul) => !$isLabWs || collect($modul)->contains(fn ($m) => Auth::user()->hasModulAccess($m));
+                @endphp
                 <li class="{{ request()->is('/') || request()->is('dashboard') ? 'active' : '' }}">
                     <a href="{{ route('dashboard') ?? url('/') }}"><i class="fas fa-home"></i> Dashboard</a>
                 </li>
 
-
-                
-                @if(Auth::check() && (Auth::user()->hasModulAccess('sdm') || Auth::user()->hasModulAccess('manajemen_pengguna')))
+                @if($bolehLihat('sdm', 'manajemen_pengguna'))
                 @php
                     $sdmMenuActive = request()->is('sdm*');
                     $hakAksesMenuActive = request()->is('hak-akses*');
@@ -479,7 +481,7 @@
                 @endif
                 @endif
                 
-                @if(Auth::check() && (Auth::user()->hasModulAccess('alat') || (Auth::user()->role && (Auth::user()->role->nama_role == 'HR' || Auth::user()->role->nama_role == 'GA'))))
+                @if($bolehLihat('alat') || in_array(Auth::user()->role?->nama_role, ['HR', 'GA']))
                 <li class="nav-item">
                     <a class="nav-link d-flex justify-content-between align-items-center {{ request()->is('alat*') || request()->routeIs('inventori.monitoring.*') || request()->routeIs('evaluasi-kalibrasi.*') ? 'active text-primary fw-bold' : 'collapsed' }}" 
                        data-bs-toggle="collapse" 
@@ -515,11 +517,12 @@
                 </li>
                 @endif
 
-                @if(Auth::check() && (Auth::user()->hasModulAccess('barang') || Auth::user()->hasModulAccess('pengadaan')))
+                @if($bolehLihat('barang', 'pengadaan'))
                 @php
                     $barangMenuActive = request()->is('barang*');
                     $pengadaanMenuActive = request()->is('pengadaan*');
-                    $inventoriMenuOpen = $barangMenuActive || $pengadaanMenuActive;
+                    $acuanMenuActive = request()->is('historical-bahan-acuan*');
+                    $inventoriMenuOpen = $barangMenuActive || $pengadaanMenuActive || $acuanMenuActive;
                 @endphp
                 <li class="nav-item">
                     <a class="nav-link d-flex justify-content-between align-items-center {{ $inventoriMenuOpen ? 'active text-primary fw-bold' : 'collapsed' }}" 
@@ -534,20 +537,25 @@
 
                     <div class="collapse {{ $inventoriMenuOpen ? 'show' : '' }}" id="menuInventoriBarang">
                         <ul class="nav flex-column ms-3 ps-2 border-start mt-1" style="font-size: 0.9rem;">
-                            @if(Auth::user()->hasModulAccess('barang'))
+                            @if($bolehLihat('barang'))
                             <li class="nav-item">
                                 <a class="nav-link py-1 {{ $barangMenuActive ? 'text-primary fw-bold' : 'text-muted' }}" href="{{ route('barang.index') }}">
                                     <span style="font-size: 14px; line-height: 1;" class="me-2">•</span>Data Inventory Barang/Bahan
                                 </a>
                             </li>
                             @endif
-                            @if(Auth::user()->hasModulAccess('pengadaan'))
+                            @if($bolehLihat('pengadaan'))
                             <li class="nav-item">
                                 <a class="nav-link py-1 {{ $pengadaanMenuActive ? 'text-primary fw-bold' : 'text-muted' }}" href="{{ route('pengadaan.index') }}">
                                     <span style="font-size: 14px; line-height: 1;" class="me-2">•</span>Cek Pengadaan
                                 </a>
                             </li>
                             @endif
+                            <li class="nav-item">
+                                <a class="nav-link py-1 {{ $acuanMenuActive ? 'text-primary fw-bold' : 'text-muted' }}" href="{{ route('bahan-acuan.index') }}">
+                                    <span style="font-size: 14px; line-height: 1;" class="me-2">•</span>Historical Penggunaan Bahan Acuan
+                                </a>
+                            </li>
                         </ul>
                     </div>
 
@@ -567,19 +575,19 @@
                 </li>
                 @endif
 
-                @if(!$isLabWs && Auth::check() && Auth::user()->hasModulAccess('peminjaman'))
+                @if(!$isLabWs)
                 <li class="{{ request()->is('peminjaman*') ? 'active' : '' }}">
                     <a href="{{ route('peminjaman.index') }}"><i class="fas fa-hand-holding"></i> Peminjaman Alat</a>
                 </li>
                 @endif
 
-                @if(Auth::check() && Auth::user()->hasModulAccess('library_manage'))
+                @if($bolehLihat('library_manage'))
                 <li class="{{ request()->is('library*') ? 'active' : '' }}">
                     <a href="{{ route('library.index') }}"><i class="fas fa-book-open"></i> Library Digital</a>
                 </li>
                 @endif
 
-                @if(Auth::check() && Auth::user()->hasModulAccess('audit_log'))
+                @if($bolehLihat('audit_log'))
                 <li class="{{ request()->is('audit-log*') ? 'active' : '' }}">
                     <a href="{{ route('audit-log.index') }}"><i class="fas fa-history"></i> Audit Trail</a>
                 </li>
