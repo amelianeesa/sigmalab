@@ -553,7 +553,7 @@
                             @endif
                             <li class="nav-item">
                                 <a class="nav-link py-1 {{ $acuanMenuActive ? 'text-primary fw-bold' : 'text-muted' }}" href="{{ route('bahan-acuan.index') }}">
-                                    <span style="font-size: 14px; line-height: 1;" class="me-2">•</span>Historical Penggunaan Bahan Acuan
+                                    <span style="font-size: 14px; line-height: 1;" class="me-2">•</span>Historical Penggunaan Bahan
                                 </a>
                             </li>
                         </ul>

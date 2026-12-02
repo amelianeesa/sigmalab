@@ -377,13 +377,12 @@ Route::middleware(['auth', 'force.password.change', 'workspace.resolve', 'pegawa
         Route::post('/catatan/{id}/kembali', [$c, 'kembali'])->name('kembali');
     });
 
-    // Historical Penggunaan Bahan Acuan (termasuk cetak PDF dan Word)
+    // Historical Penggunaan Bahan Acuan
     Route::prefix('historical-bahan-acuan')->name('bahan-acuan.')->controller(HistoricalBahanAcuanController::class)->group(function () {
         Route::get('/', 'index')->name('index');
         Route::post('/', 'store')->name('store');
 
         Route::get('/{id}/cetak/pdf', 'cetakPdf')->name('cetak.pdf');
-        Route::get('/{id}/cetak/word', 'cetakWord')->name('cetak.word');
 
         Route::get('/{id}', 'show')->name('show');
         Route::put('/{id}', 'update')->name('update');

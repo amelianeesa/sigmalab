@@ -4,14 +4,186 @@
 
 @section('content')
 <style>
-    .ba-card { border: 0; border-radius: 14px; box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06); }
-    .ba-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: #64748b; margin-bottom: 2px; }
-    .ba-value { font-size: 0.92rem; color: #1e293b; margin-bottom: 14px; white-space: pre-line; }
-    .ba-table th { background: #f1f5f9; font-size: 0.76rem; text-transform: uppercase; color: #475569; vertical-align: middle; text-align: center; }
-    .ba-table td { vertical-align: middle; font-size: 0.85rem; }
-    .ba-table .form-control, .ba-table .form-select { font-size: 0.82rem; }
-    .ba-sep { border-left: 3px solid #cbd5e1 !important; }
-    .ba-stok { background: #eff6ff; color: #1d4ed8; border-radius: 10px; padding: 6px 14px; font-size: 0.85rem; font-weight: 600; }
+    :root {
+        --sl-primary: #1c75bc;
+        --sl-primary-dark: #155a93;
+        --sl-primary-soft: #e8f3fc;
+        --sl-primary-border: #cde4f7;
+        --sl-text-dark: #1e3a5f;
+    }
+
+    .ba-wrapper { font-size: 0.85rem; }
+    .ba-title { font-size: 1.15rem; color: var(--sl-text-dark); }
+
+    .ba-card {
+        border: 1px solid var(--sl-primary-border);
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(28, 117, 188, 0.06);
+    }
+
+    .ba-label {
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.35px;
+        color: #64748b;
+        margin-bottom: 2px;
+    }
+    .ba-value {
+        font-size: 0.84rem;
+        color: #1e293b;
+        margin-bottom: 10px;
+        white-space: pre-line;
+    }
+
+    .btn-sl-primary {
+        background-color: var(--sl-primary);
+        border-color: var(--sl-primary);
+        color: #fff;
+        font-size: 0.8rem;
+        padding: 0.35rem 0.75rem;
+    }
+    .btn-sl-primary:hover {
+        background-color: var(--sl-primary-dark);
+        border-color: var(--sl-primary-dark);
+        color: #fff;
+    }
+    .btn-sl-outline {
+        color: var(--sl-primary);
+        border-color: var(--sl-primary-border);
+        background-color: #fff;
+        font-size: 0.8rem;
+        padding: 0.35rem 0.85rem;
+    }
+    .btn-sl-outline:hover {
+        background-color: var(--sl-primary-soft);
+        border-color: var(--sl-primary);
+        color: var(--sl-primary-dark);
+    }
+    .btn-action-sm {
+        padding: 0.2rem 0.45rem;
+        font-size: 0.76rem;
+        border-radius: 6px;
+    }
+
+    .ba-stok {
+        background-color: var(--sl-primary-soft);
+        color: var(--sl-primary);
+        border: 1px solid var(--sl-primary-border);
+        border-radius: 8px;
+        padding: 0.34rem 0.75rem;
+        font-size: 0.78rem;
+        font-weight: 600;
+    }
+
+    .ba-tabs {
+        border-bottom: 1px solid var(--sl-primary-border);
+    }
+    .ba-tabs .nav-link {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #64748b;
+        padding: 0.45rem 0.9rem;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+    }
+    .ba-tabs .nav-link:hover {
+        color: var(--sl-primary);
+        border-color: transparent;
+    }
+    .ba-tabs .nav-link.active {
+        color: var(--sl-primary);
+        background-color: #fff;
+        border-color: var(--sl-primary-border) var(--sl-primary-border) #fff;
+    }
+
+    .ba-table th {
+        background-color: var(--sl-primary);
+        color: #fff;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        padding: 0.5rem 0.55rem;
+        border-color: var(--sl-primary-dark);
+        vertical-align: middle;
+        text-align: center;
+    }
+    .ba-table td {
+        vertical-align: middle;
+        font-size: 0.79rem;
+        padding: 0.4rem 0.55rem;
+        color: #334155;
+        border-color: #e2e8f0;
+    }
+    .ba-table tbody tr:hover {
+        background-color: #f8fbff;
+    }
+    .ba-table .form-control,
+    .ba-table .form-select {
+        font-size: 0.78rem;
+        padding: 0.25rem 0.45rem;
+        border-color: var(--sl-primary-border);
+    }
+    .ba-table .form-control:focus,
+    .ba-table .form-select:focus {
+        border-color: var(--sl-primary);
+        box-shadow: 0 0 0 0.15rem rgba(28, 117, 188, 0.15);
+    }
+    .ba-sep {
+        border-left: 3px solid var(--sl-primary-border) !important;
+    }
+
+    .ba-modal .modal-header {
+        background-color: var(--sl-primary);
+        color: #fff;
+        padding: 0.65rem 1rem;
+    }
+    .ba-modal .modal-header .btn-close {
+        filter: invert(1) grayscale(100%) brightness(200%);
+        font-size: 0.75rem;
+    }
+    .ba-modal .modal-title { font-size: 0.95rem; }
+    .ba-modal .form-label { font-size: 0.78rem; margin-bottom: 0.25rem; color: var(--sl-text-dark); }
+    .ba-modal .form-control,
+    .ba-modal .form-select { font-size: 0.8rem; padding: 0.35rem 0.6rem; }
+
+    .swal2-popup:not(.swal2-toast) {
+        font-size: 0.85rem !important;
+        padding: 1.5rem 1.25rem 1.75rem !important;
+        border-radius: 1rem !important;
+        width: 30em !important;
+    }
+    .swal2-popup:not(.swal2-toast) .swal2-title {
+        font-size: 1.15rem !important;
+        font-weight: 700 !important;
+        padding: 0 !important;
+        margin-bottom: 0.4rem !important;
+        color: #212529 !important;
+    }
+    .swal2-popup:not(.swal2-toast) .swal2-html-container {
+        font-size: 0.85rem !important;
+        color: #6c757d !important;
+        margin: 0.4rem 0.25rem 0 !important;
+    }
+    .swal2-popup:not(.swal2-toast) .swal2-icon {
+        width: 3.6em !important;
+        height: 3.6em !important;
+        margin: 0.3em auto 0.7em !important;
+    }
+    .swal2-popup:not(.swal2-toast) .swal2-icon .swal2-icon-content {
+        font-size: 2em !important;
+    }
+    .swal2-popup:not(.swal2-toast) .swal2-actions {
+        margin-top: 1.35rem !important;
+        gap: 0.75rem !important;
+    }
+    .swal2-popup:not(.swal2-toast) .swal2-styled {
+        font-size: 0.8rem !important;
+        padding: 0.45rem 1.15rem !important;
+        border-radius: 0.5rem !important;
+        font-weight: 600 !important;
+    }
 </style>
 
 @php
@@ -19,38 +191,33 @@
     $fmtAngka = fn ($n) => rtrim(rtrim(number_format((float) $n, 4, ',', '.'), '0'), ',');
 @endphp
 
-<div class="container-fluid">
+<div class="container-fluid ba-wrapper">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div>
-            <a href="{{ route('bahan-acuan.index') }}" class="text-decoration-none small"><i class="bi bi-arrow-left me-1"></i> Kembali ke daftar</a>
-            <h4 class="fw-bold mb-0 mt-1">Historical Penggunaan Bahan Acuan</h4>
+            <a href="{{ route('bahan-acuan.index') }}" class="text-decoration-none small" style="color: var(--sl-primary);">
+                <i class="bi bi-arrow-left me-1"></i> Kembali ke daftar
+            </a>
+            <h4 class="fw-bold mb-0 mt-1 ba-title">Historical Penggunaan Bahan Acuan</h4>
         </div>
         <div class="d-flex flex-wrap align-items-center gap-2">
-            <span class="ba-stok"><i class="bi bi-box-seam me-1"></i> Sisa stok di Data Barang: <span class="stok-sekarang">{{ $fmtAngka($stok) }} {{ $barang->satuan ?? '' }}</span></span>
-            <div class="btn-group">
-                <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                    <i class="bi bi-printer me-1"></i> Cetak
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end">
-                    <li>
-                        <a class="dropdown-item" href="#" id="cetakPdf"><i class="bi bi-file-earmark-pdf text-danger me-2"></i>Cetak PDF</a>
-                    </li>
-                    <li>
-                        <a class="dropdown-item" href="#" id="cetakWord"><i class="bi bi-file-earmark-word text-primary me-2"></i>Cetak Word</a>
-                    </li>
-                </ul>
-            </div>
+            <span class="ba-stok">
+                <i class="bi bi-box-seam me-1"></i> Sisa stok di Data Barang:
+                <span class="stok-sekarang">{{ $fmtAngka($stok) }} {{ $barang->satuan ?? '' }}</span>
+            </span>
+            <button type="button" class="btn btn-sl-outline" id="cetakPdf">
+                <i class="bi bi-file-earmark-pdf text-danger me-1"></i> Cetak PDF
+            </button>
         </div>
     </div>
 
     @unless($bisaKelola)
-        <div class="alert alert-info py-2">
+        <div class="alert alert-info py-2 px-3 small" style="background-color: var(--sl-primary-soft); border-color: var(--sl-primary-border); color: var(--sl-text-dark);">
             <i class="bi bi-eye me-1"></i> Akun Anda hanya dapat melihat data. Perubahan hanya dapat dilakukan oleh Admin Aplikasi, Koordinator Laboratorium, dan Analis Lab.
         </div>
     @endunless
 
     @if($errors->any())
-        <div class="alert alert-danger">
+        <div class="alert alert-danger py-2 px-3 small">
             <ul class="mb-0 ps-3">
                 @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>
@@ -59,12 +226,14 @@
         </div>
     @endif
 
-    <div class="card ba-card mb-4">
-        <div class="card-body">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h6 class="fw-bold mb-0">Informasi Bahan Acuan</h6>
+    <div class="card ba-card mb-3">
+        <div class="card-body py-3 px-3">
+            <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom" style="border-color: var(--sl-primary-border) !important;">
+                <h6 class="fw-bold mb-0" style="font-size: 0.9rem; color: var(--sl-text-dark);">
+                    <i class="bi bi-info-circle me-1" style="color: var(--sl-primary);"></i> Informasi Bahan Acuan
+                </h6>
                 @if($bisaKelola)
-                    <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalEditInfo">
+                    <button type="button" class="btn btn-sl-outline btn-action-sm" data-bs-toggle="modal" data-bs-target="#modalEditInfo">
                         <i class="bi bi-pencil me-1"></i> Ubah
                     </button>
                 @endif
@@ -102,7 +271,7 @@
         </div>
     </div>
 
-    <ul class="nav nav-tabs mb-3" role="tablist">
+    <ul class="nav nav-tabs ba-tabs mb-3" role="tablist">
         <li class="nav-item" role="presentation">
             <button class="nav-link active" type="button" data-bs-toggle="tab" data-bs-target="#tabPemeriksaan" role="tab">
                 <i class="bi bi-clipboard-check me-1"></i> Kondisi Penyimpanan
@@ -118,19 +287,19 @@
     <div class="tab-content">
         <div class="tab-pane fade show active" id="tabPemeriksaan" role="tabpanel">
             <div class="card ba-card">
-                <div class="card-body">
+                <div class="card-body p-3">
                     <div class="table-responsive">
-                        <table class="table table-bordered ba-table mb-3">
+                        <table class="table table-bordered ba-table mb-2">
                             <thead>
                                 <tr>
-                                    <th style="width: 50px;">No.</th>
-                                    <th style="width: 140px;">Tanggal Pemeriksaan</th>
+                                    <th style="width: 45px;">No.</th>
+                                    <th style="width: 130px;">Tanggal Pemeriksaan</th>
                                     <th>Kondisi Aktual</th>
-                                    <th style="width: 170px;">Status Kesesuaian</th>
+                                    <th style="width: 155px;">Status Kesesuaian</th>
                                     <th>Tindak Lanjut (bila Tidak Sesuai)</th>
-                                    <th style="width: 160px;">Petugas (Nama/Paraf)</th>
+                                    <th style="width: 150px;">Petugas (Nama/Paraf)</th>
                                     @if($bisaKelola)
-                                        <th style="width: 150px;">Aksi</th>
+                                        <th style="width: 130px;">Aksi</th>
                                     @endif
                                 </tr>
                             </thead>
@@ -138,13 +307,15 @@
                         </table>
                     </div>
                     @if($bisaKelola)
-                        <button type="button" class="btn btn-sm btn-outline-primary" id="tambahPem">
-                            <i class="bi bi-plus-lg me-1"></i> Tambah Baris
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-danger" id="hapusPem">
-                            <i class="bi bi-dash-lg me-1"></i> Hapus Baris
-                        </button>
-                        <span class="text-muted small ms-2">Hapus Baris menghapus baris kosong paling bawah.</span>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                            <button type="button" class="btn btn-sl-outline btn-action-sm" id="tambahPem">
+                                <i class="bi bi-plus-lg me-1"></i> Tambah Baris
+                            </button>
+                            <button type="button" class="btn btn-outline-danger btn-action-sm" id="hapusPem">
+                                <i class="bi bi-dash-lg me-1"></i> Hapus Baris
+                            </button>
+                            <span class="text-muted" style="font-size: 0.74rem;">Hapus Baris menghapus baris kosong paling bawah.</span>
+                        </div>
                     @endif
                 </div>
             </div>
@@ -152,24 +323,24 @@
 
         <div class="tab-pane fade" id="tabPenggunaan" role="tabpanel">
             <div class="card ba-card">
-                <div class="card-body">
+                <div class="card-body p-3">
                     <div class="table-responsive">
-                        <table class="table table-bordered ba-table mb-3">
+                        <table class="table table-bordered ba-table mb-2">
                             <thead>
                                 <tr>
-                                    <th style="width: 45px;">No.</th>
-                                    <th style="width: 120px;">Tanggal</th>
+                                    <th style="width: 40px;">No.</th>
+                                    <th style="width: 115px;">Tanggal</th>
                                     <th>Jumlah Bahan Acuan yang Digunakan</th>
                                     <th>Sisa Bahan Acuan</th>
                                     @if($bisaKelola)
-                                        <th style="width: 85px;">Aksi</th>
+                                        <th style="width: 80px;">Aksi</th>
                                     @endif
-                                    <th class="ba-sep" style="width: 45px;">No.</th>
-                                    <th style="width: 120px;">Tanggal</th>
+                                    <th class="ba-sep" style="width: 40px;">No.</th>
+                                    <th style="width: 115px;">Tanggal</th>
                                     <th>Jumlah Bahan Acuan yang Digunakan</th>
                                     <th>Sisa Bahan Acuan</th>
                                     @if($bisaKelola)
-                                        <th style="width: 85px;">Aksi</th>
+                                        <th style="width: 80px;">Aksi</th>
                                     @endif
                                 </tr>
                             </thead>
@@ -177,13 +348,15 @@
                         </table>
                     </div>
                     @if($bisaKelola)
-                        <button type="button" class="btn btn-sm btn-outline-primary" id="tambahUse">
-                            <i class="bi bi-plus-lg me-1"></i> Tambah Baris
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-danger" id="hapusUse">
-                            <i class="bi bi-dash-lg me-1"></i> Hapus Baris
-                        </button>
-                        <span class="text-muted small ms-2">Jumlah yang disimpan otomatis dicatat sebagai pengeluaran di Data Barang. Hapus Baris hanya menghapus baris kosong paling bawah.</span>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                            <button type="button" class="btn btn-sl-outline btn-action-sm" id="tambahUse">
+                                <i class="bi bi-plus-lg me-1"></i> Tambah Baris
+                            </button>
+                            <button type="button" class="btn btn-outline-danger btn-action-sm" id="hapusUse">
+                                <i class="bi bi-dash-lg me-1"></i> Hapus Baris
+                            </button>
+                            <span class="text-muted" style="font-size: 0.74rem;">Jumlah yang disimpan otomatis dicatat sebagai pengeluaran di Data Barang. Hapus Baris hanya menghapus baris kosong paling bawah.</span>
+                        </div>
                     @endif
                 </div>
             </div>
@@ -192,7 +365,7 @@
 </div>
 
 @if($bisaKelola)
-<div class="modal fade" id="modalEditInfo" tabindex="-1" aria-hidden="true">
+<div class="modal fade ba-modal" id="modalEditInfo" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <form action="{{ route('bahan-acuan.update', $form->bahan_acuan_id) }}" method="POST" class="modal-content">
             @csrf
@@ -217,9 +390,9 @@
                     </div>
                 </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i> Simpan</button>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-sl-outline" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-sl-primary"><i class="bi bi-save me-1"></i> Simpan</button>
             </div>
         </form>
     </div>
@@ -237,7 +410,6 @@ $(function () {
     const URL_PEM = @json(route('bahan-acuan.pemeriksaan.store', $form->bahan_acuan_id));
     const URL_USE = @json(route('bahan-acuan.penggunaan.store', $form->bahan_acuan_id));
     const URL_PDF = @json(route('bahan-acuan.cetak.pdf', $form->bahan_acuan_id));
-    const URL_WORD = @json(route('bahan-acuan.cetak.word', $form->bahan_acuan_id));
     const MIN_PEM = 5;
     const MIN_USE = 15;
 
@@ -262,14 +434,30 @@ $(function () {
         if (j.errors) { return Object.values(j.errors)[0][0]; }
         return j.message || 'Terjadi kesalahan, silakan coba lagi.';
     };
-    const gagal = function (xhr) { Swal.fire({ icon: 'error', title: 'Gagal', text: pesanError(xhr) }); };
+    const gagal = function (xhr) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Gagal',
+            text: pesanError(xhr),
+            confirmButtonColor: '#1c75bc',
+            confirmButtonText: 'Tutup'
+        });
+    };
     const sukses = function () {
         Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Tersimpan', showConfirmButton: false, timer: 1400 });
     };
     const peringatan = function (teks) {
         Swal.fire({ toast: true, position: 'top-end', icon: 'warning', title: teks, showConfirmButton: false, timer: 3500 });
     };
-    const lengkapi = function (teks) { Swal.fire({ icon: 'warning', title: 'Data belum lengkap', text: teks }); };
+    const lengkapi = function (teks) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Data belum lengkap',
+            text: teks,
+            confirmButtonColor: '#1c75bc',
+            confirmButtonText: 'Mengerti'
+        });
+    };
 
     function updateStok() {
         $('.stok-sekarang').text(num(stok) + ' ' + SATUAN);
@@ -312,24 +500,24 @@ $(function () {
                 + '<option value="tidak_sesuai"' + (r.status === 'tidak_sesuai' ? ' selected' : '') + '>Tidak Sesuai</option>'
                 + '</select>';
             tindak = '<textarea class="form-control form-control-sm f-tindak" rows="2" placeholder="Opsional">' + esc(r.tindak_lanjut) + '</textarea>';
-            aksi = '<button type="button" class="btn btn-primary btn-sm pem-simpan"><i class="bi bi-check-lg"></i> Simpan</button> '
+            aksi = '<button type="button" class="btn btn-sl-primary btn-action-sm pem-simpan"><i class="bi bi-check-lg"></i> Simpan</button> '
                 + (r.id
-                    ? '<button type="button" class="btn btn-outline-secondary btn-sm pem-batal" title="Batal"><i class="bi bi-x-lg"></i></button>'
-                    : '<button type="button" class="btn btn-outline-danger btn-sm pem-hapus" title="Hapus baris"><i class="bi bi-trash"></i></button>');
+                    ? '<button type="button" class="btn btn-sl-outline btn-action-sm pem-batal" title="Batal"><i class="bi bi-x-lg"></i></button>'
+                    : '<button type="button" class="btn btn-outline-danger btn-action-sm pem-hapus" title="Hapus baris"><i class="bi bi-trash"></i></button>');
         } else {
-            if (r.status === 'sesuai') { status = '<span class="badge bg-success">Sesuai</span>'; }
-            if (r.status === 'tidak_sesuai') { status = '<span class="badge bg-danger">Tidak Sesuai</span>'; }
+            if (r.status === 'sesuai') { status = '<span class="badge bg-success" style="font-size: 0.72rem;">Sesuai</span>'; }
+            if (r.status === 'tidak_sesuai') { status = '<span class="badge bg-danger" style="font-size: 0.72rem;">Tidak Sesuai</span>'; }
             if (CAN && r.id) {
-                aksi = '<button type="button" class="btn btn-outline-primary btn-sm pem-edit"><i class="bi bi-pencil"></i> Edit</button> '
-                    + '<button type="button" class="btn btn-outline-danger btn-sm pem-hapus" title="Hapus"><i class="bi bi-trash"></i></button>';
+                aksi = '<button type="button" class="btn btn-sl-outline btn-action-sm pem-edit"><i class="bi bi-pencil"></i> Edit</button> '
+                    + '<button type="button" class="btn btn-outline-danger btn-action-sm pem-hapus" title="Hapus"><i class="bi bi-trash"></i></button>';
             }
         }
 
-        const tanggal = r.tanggal ? tgl(r.tanggal) : (ed ? '<span class="text-muted small">Otomatis saat disimpan</span>' : '');
-        const petugas = r.petugas ? esc(r.petugas) : (ed ? '<span class="text-muted small">' + esc(NAMA_PETUGAS) + '</span>' : '');
+        const tanggal = r.tanggal ? tgl(r.tanggal) : (ed ? '<span class="text-muted" style="font-size: 0.72rem;">Otomatis saat disimpan</span>' : '');
+        const petugas = r.petugas ? esc(r.petugas) : (ed ? '<span class="text-muted" style="font-size: 0.72rem;">' + esc(NAMA_PETUGAS) + '</span>' : '');
 
         return '<tr data-i="' + i + '">'
-            + '<td class="text-center">' + (i + 1) + '</td>'
+            + '<td class="text-center text-muted">' + (i + 1) + '</td>'
             + '<td class="text-center">' + tanggal + '</td>'
             + '<td>' + kondisi + '</td>'
             + '<td class="text-center">' + status + '</td>'
@@ -414,13 +602,15 @@ $(function () {
         }
 
         Swal.fire({
-            title: 'Hapus baris pemeriksaan?',
-            text: 'Data pemeriksaan ini akan dihapus.',
+            title: 'Hapus Pemeriksaan?',
+            text: 'Data pemeriksaan tanggal ' + (r.tanggal ? tgl(r.tanggal) : '-') + ' akan dihapus permanen.',
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonColor: '#d33',
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Ya, Hapus',
             cancelButtonText: 'Batal',
-            confirmButtonText: 'Ya, Hapus'
+            reverseButtons: true
         }).then(function (result) {
             if (!result.isConfirmed) { return; }
             $.ajax({ url: URL_PEM + '/' + r.id, type: 'DELETE' }).done(function () {
@@ -462,8 +652,8 @@ $(function () {
                     + '<td><input type="number" id="editJumlah" step="any" min="0" class="form-control form-control-sm in-jumlah" data-base="' + base + '" value="' + e.jumlah + '"></td>'
                     + '<td class="text-end sisa-prev">' + num(e.sisa) + '</td>'
                     + '<td class="text-center text-nowrap">'
-                    + '<button type="button" class="btn btn-primary btn-sm use-simpan" data-k="' + k + '" title="Simpan"><i class="bi bi-check-lg"></i></button> '
-                    + '<button type="button" class="btn btn-outline-secondary btn-sm use-batal" title="Batal"><i class="bi bi-x-lg"></i></button>'
+                    + '<button type="button" class="btn btn-sl-primary btn-action-sm use-simpan" data-k="' + k + '" title="Simpan"><i class="bi bi-check-lg"></i></button> '
+                    + '<button type="button" class="btn btn-sl-outline btn-action-sm use-batal" title="Batal"><i class="bi bi-x-lg"></i></button>'
                     + '</td>';
             }
 
@@ -473,8 +663,8 @@ $(function () {
                 + '<td class="text-end">' + num(e.sisa) + '</td>'
                 + (CAN
                     ? '<td class="text-center text-nowrap">'
-                        + '<button type="button" class="btn btn-outline-primary btn-sm use-edit" data-k="' + k + '" title="Edit"><i class="bi bi-pencil"></i></button> '
-                        + '<button type="button" class="btn btn-outline-danger btn-sm use-hapus" data-k="' + k + '" title="Hapus"><i class="bi bi-trash"></i></button>'
+                        + '<button type="button" class="btn btn-sl-outline btn-action-sm use-edit" data-k="' + k + '" title="Edit"><i class="bi bi-pencil"></i></button> '
+                        + '<button type="button" class="btn btn-outline-danger btn-action-sm use-hapus" data-k="' + k + '" title="Hapus"><i class="bi bi-trash"></i></button>'
                         + '</td>'
                     : '');
         }
@@ -484,7 +674,7 @@ $(function () {
                 + '<td><input type="date" id="draftTgl" class="form-control form-control-sm" value="' + draft.tanggal + '"></td>'
                 + '<td><input type="number" id="draftJumlah" step="any" min="0" class="form-control form-control-sm in-jumlah" data-base="' + stok + '" value="' + draft.jumlah + '" placeholder="Jumlah"></td>'
                 + '<td class="text-end sisa-prev">' + num(stok) + '</td>'
-                + '<td class="text-center"><button type="button" class="btn btn-primary btn-sm use-simpan" data-k="' + k + '" title="Simpan"><i class="bi bi-check-lg"></i></button></td>';
+                + '<td class="text-center"><button type="button" class="btn btn-sl-primary btn-action-sm use-simpan" data-k="' + k + '" title="Simpan"><i class="bi bi-check-lg"></i></button></td>';
         }
 
         return no + '<td></td><td></td><td></td>' + (CAN ? '<td></td>' : '');
@@ -580,31 +770,23 @@ $(function () {
         const e = penggunaan[k];
 
         Swal.fire({
-            title: 'Hapus catatan penggunaan?',
-            text: 'Stok sebanyak ' + num(e.jumlah) + ' ' + SATUAN + ' akan dikembalikan ke Data Barang.',
+            title: 'Hapus Catatan Penggunaan?',
+            text: 'Penggunaan sejumlah ' + num(e.jumlah) + ' ' + SATUAN + ' akan dihapus dan stok dikembalikan ke Data Barang.',
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonColor: '#d33',
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Ya, Hapus',
             cancelButtonText: 'Batal',
-            confirmButtonText: 'Ya, Hapus'
+            reverseButtons: true
         }).then(function (result) {
             if (!result.isConfirmed) { return; }
             $.ajax({ url: URL_USE + '/' + e.id, type: 'DELETE' }).done(terapkanUse).fail(gagal);
         });
     });
 
-    function urlCetak(dasar) {
-        return dasar + '?pem=' + rowsPem.length + '&use=' + jumlahBarisUse();
-    }
-
-    $('#cetakPdf').on('click', function (e) {
-        e.preventDefault();
-        window.open(urlCetak(URL_PDF), '_blank');
-    });
-
-    $('#cetakWord').on('click', function (e) {
-        e.preventDefault();
-        window.location.href = urlCetak(URL_WORD);
+    $('#cetakPdf').on('click', function () {
+        window.open(URL_PDF + '?pem=' + rowsPem.length + '&use=' + jumlahBarisUse(), '_blank');
     });
 
     isiAwalPem();
