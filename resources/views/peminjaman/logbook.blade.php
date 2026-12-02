@@ -12,43 +12,68 @@
         <a href="{{ route('peminjaman.alat.pdf', $alat->alat_id) }}" target="_blank" class="btn btn-sm btn-outline-secondary fw-semibold">
             <i class="fas fa-file-pdf me-1"></i> Cetak PDF
         </a>
-        @if($bisaMengisi)
+        @if($bisaMengisi && $alat->kondisi_barang === 'baik')
             <button type="button" class="btn btn-sm text-white fw-semibold lb-primary-act" style="background:var(--sl-primary);" data-bs-toggle="modal" data-bs-target="#modalTambah">
                 <i class="fas fa-plus me-1"></i> Tambah Peminjaman
+            </button>
+        @elseif($bisaMengisi)
+            <button type="button" class="btn btn-sm btn-secondary fw-semibold lb-primary-act" disabled title="Alat sedang rusak/perbaikan">
+                <i class="fas fa-ban me-1"></i> Tidak dapat dipinjam
             </button>
         @endif
     </div>
 </div>
 
-@if($errors->any() && !$bisaMengisi)
+@if($alat->kondisi_barang !== 'baik')
+    <div class="alert alert-warning py-2 small">
+        <i class="fas fa-exclamation-triangle me-1"></i>
+        Alat ini sedang <strong>{{ $alat->kondisi_barang === 'rusak' ? 'rusak' : 'dalam perbaikan' }}</strong> sehingga tidak dapat dipinjam sampai kondisinya kembali baik (lewat alur perbaikan alat).
+    </div>
+@endif
+@if($errors->kembali->any())
+    <div class="alert alert-danger py-2 small"><ul class="mb-0">@foreach($errors->kembali->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>
+@endif
+@if($errors->any() && !($bisaMengisi && $alat->kondisi_barang === 'baik'))
     <div class="alert alert-danger py-2 small"><ul class="mb-0">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>
 @endif
 
 <style>
-    .lb-btn { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
-              padding: 0 !important; border-radius: 6px; font-size: 0.75rem; }
-    .lb-table thead th { background: var(--sl-primary); color: #fff; font-weight: 600; font-size: 0.78rem; vertical-align: middle; border-color: #2a456f; }
+    .lb-btn { width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center;
+              padding: 0 !important; border-radius: 6px; font-size: 0.7rem; }
+    .lb-table thead th { background: var(--sl-primary); color: #fff; font-weight: 600; font-size: 0.72rem; vertical-align: middle; border-color: #2a456f; padding: .35rem .4rem; }
     .lb-table td { vertical-align: middle; }
-    .lb-status { font-size: 0.7rem; font-weight: 600; padding: 3px 8px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; }
+    @media (min-width: 768px) {
+        .lb-table td { padding: .3rem .45rem; line-height: 1.25; }
+        .lb-table .small, .lb-table small { font-size: 0.68rem; }
+    }
+    .lb-status { font-size: 0.65rem; font-weight: 600; padding: 2px 7px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; }
     .lb-status.ok { background: #e6f4ea; color: #1e7a3c; border: 1px solid #b7e0c3; }
     .lb-status.wait { background: #fff4d6; color: #8a6100; border: 1px solid #f3dd9a; }
     .lb-status.done { background: #e7f1fb; color: #1b5fa8; border: 1px solid #b9d4f1; }
     .lb-status.no { background: #fdeaea; color: #b02a2a; border: 1px solid #f3bcbc; }
     .lb-kembali-form { display: inline-flex; gap: 4px; align-items: center; }
-    .lb-kembali-form input[type=date] { width: 122px; font-size: 0.75rem; height: 30px; }
-    .lb-kembali-btn { height: 30px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px;
+    .lb-kembali-form input[type=date] { width: 108px; font-size: 0.7rem; height: 26px; padding: 0 .35rem; }
+    .lb-kembali-btn { height: 26px; padding: 0 9px; display: inline-flex; align-items: center; gap: 6px;
                       background: var(--sl-primary); border: 1px solid var(--sl-primary); color: #fff; border-radius: 6px;
-                      font-size: 0.75rem; font-weight: 600; white-space: nowrap; transition: background .15s ease; }
+                      font-size: 0.7rem; font-weight: 600; white-space: nowrap; transition: background .15s ease; }
     .lb-kembali-btn:hover, .lb-kembali-btn:focus { background: #14253e; color: #fff; }
-    .lb-kembali-btn.koreksi { background: #fff; color: var(--sl-primary); }
-    .lb-kembali-btn.koreksi:hover, .lb-kembali-btn.koreksi:focus { background: #eef2f8; color: var(--sl-primary); }
+    .lb-kondisi { font-size: 0.63rem; font-weight: 600; padding: 1px 6px; border-radius: 999px; display: inline-block; }
+    .lb-kondisi.baik { background: #e6f4ea; color: #1e7a3c; }
+    .lb-kondisi.rusak { background: #fdeaea; color: #b02a2a; }
+    .lb-kondisi.perbaikan { background: #fff4d6; color: #8a6100; }
+    .lb-catatan { font-size: 0.68rem; color: #495057; background: #f6f7f9; border-left: 3px solid #adb5bd; padding: 3px 6px; border-radius: 4px; text-align: left; margin-top: 4px; }
 
     .pagination .page-link { font-size: 0.72rem; padding: 0.2rem 0.55rem; }
+
+    /* <form> membungkus header/body/footer modal, jadi harus ikut jadi kolom flex setinggi modal;
+       kalau tidak, isi modal meluber dan footer (tombol Simpan) terpotong tanpa bisa di-scroll. */
+    .modal-dialog-scrollable .modal-content > form { display: flex; flex-direction: column; min-height: 0; max-height: 100%; overflow: hidden; }
+    .modal-dialog-scrollable .modal-content > form > .modal-body { overflow-y: auto; }
 
     /* Desktop/tablet: lebar kolom dikunci supaya kolom Pekerjaan (tanpa lebar tetap) mendapat sisa ruang terbesar.
        Jika layar lebih sempit dari min-width, tabel bisa digeser kiri-kanan, bukan menghimpit Pekerjaan. */
     @media (min-width: 768px) {
-        .lb-table { table-layout: fixed; min-width: 1045px; }
+        .lb-table { table-layout: fixed; min-width: 900px; }
         .lb-table td { overflow-wrap: anywhere; }
     }
 
@@ -97,17 +122,17 @@
 
 <div class="card border-0 shadow-sm mb-3 lb-card-wrap">
     <div class="table-responsive">
-        <table class="table table-bordered table-sm align-middle mb-0 lb-table" style="font-size:0.85rem;">
+        <table class="table table-bordered table-sm align-middle mb-0 lb-table" style="font-size:0.78rem;">
             <thead class="text-center">
                 <tr>
-                    <th style="width:45px;">No</th>
-                    <th style="width:105px;">Tanggal</th>
-                    <th style="width:235px;">Dikembalikan</th>
+                    <th style="width:36px;">No</th>
+                    <th style="width:88px;">Tanggal</th>
+                    <th style="width:175px;">Dikembalikan</th>
                     <th>Pekerjaan</th>
-                    <th style="width:140px;">Petugas</th>
-                    <th style="width:90px;">Paraf</th>
-                    <th style="width:140px;">Status</th>
-                    <th style="width:90px;">Aksi</th>
+                    <th style="width:110px;">Petugas</th>
+                    <th style="width:64px;">Paraf</th>
+                    <th style="width:150px;">Status</th>
+                    <th style="width:112px;">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -118,43 +143,48 @@
                     <td class="text-center" data-label="Dikembalikan"><div class="lb-cell">
                         @php
                             $punyaAkses = $pengelola || $b->dibuat_oleh === auth()->id();
-                            $bisaCatat = $b->status === 'disetujui' && $punyaAkses;
-                            $bisaKoreksi = $b->status === 'dikembalikan' && $pengelola && !$b->dikoreksi_pada;
+                            $bisaCatat = $b->status === 'disetujui' && !$pengelola && $punyaAkses;
                             $lewatJadwal = $b->status === 'disetujui' && $b->rencana_kembali && $b->rencana_kembali->lt(today());
                         @endphp
-                        @if($bisaCatat || $bisaKoreksi)
+                        @if($bisaCatat)
                             @if($b->rencana_kembali)
                                 <div class="small {{ $lewatJadwal ? 'text-danger fw-semibold' : 'text-muted' }} mb-1">Rencana: {{ $b->rencana_kembali->format('d M Y') }}{{ $lewatJadwal ? ' (lewat)' : '' }}</div>
                             @endif
                             <form method="POST" action="{{ route('peminjaman.kembali', $b->logbook_peminjaman_id) }}" class="lb-kembali-form">
                                 @csrf
-                                <input type="date" name="tanggal_kembali" min="{{ $b->tanggal->toDateString() }}"
-                                       value="{{ $b->tanggal_kembali ? $b->tanggal_kembali->toDateString() : date('Y-m-d') }}"
-                                       class="form-control form-control-sm" required>
-                                <button type="submit" class="lb-kembali-btn {{ $bisaKoreksi ? 'koreksi' : '' }} shadow-sm"
-                                        title="{{ $bisaKoreksi ? 'Koreksi tanggal dikembalikan' : 'Catat alat sudah dikembalikan' }}"
-                                        data-swal-confirm="{{ $bisaKoreksi ? 'Simpan koreksi tanggal dikembalikan?' : 'Catat alat ini sudah dikembalikan?' }}"
-                                        data-swal-title="{{ $bisaKoreksi ? 'Koreksi Tanggal?' : 'Alat Sudah Dikembalikan?' }}"
-                                        data-swal-ok="{{ $bisaKoreksi ? 'Ya, Simpan' : 'Ya, Catat' }}">
-                                    <i class="fas {{ $bisaKoreksi ? 'fa-pen' : 'fa-check' }}"></i>{{ $bisaKoreksi ? 'Koreksi' : 'Kembali' }}
+                                <input type="date" name="tanggal_kembali" min="{{ $b->tanggal->toDateString() }}" max="{{ date('Y-m-d') }}"
+                                       value="{{ date('Y-m-d') }}" class="form-control form-control-sm" required>
+                                <button type="submit" class="lb-kembali-btn shadow-sm" title="Laporkan alat sudah dikembalikan"
+                                        data-swal-confirm="Laporkan alat ini sudah dikembalikan? Koordinator akan memeriksa dan memverifikasinya."
+                                        data-swal-title="Alat Sudah Dikembalikan?" data-swal-ok="Ya, Laporkan">
+                                    <i class="fas fa-check"></i>Kembali
                                 </button>
                             </form>
                         @elseif($b->status === 'dikembalikan')
                             {{ $b->tanggal_kembali->format('d M Y') }}
-                            @if($b->dikoreksi_pada)<div class="small text-muted">(sudah dikoreksi)</div>@endif
+                            @if($b->rencana_kembali && $b->tanggal_kembali->gt($b->rencana_kembali))
+                                <div class="small text-danger">Terlambat (rencana {{ $b->rencana_kembali->format('d M Y') }})</div>
+                            @endif
                         @elseif($b->rencana_kembali)
-                            <span class="text-muted small">Rencana: {{ $b->rencana_kembali->format('d M Y') }}</span>
+                            <span class="{{ $lewatJadwal ? 'text-danger fw-semibold' : 'text-muted' }} small">Rencana: {{ $b->rencana_kembali->format('d M Y') }}{{ $lewatJadwal ? ' (lewat)' : '' }}</span>
                         @else
                             <span class="text-muted">&ndash;</span>
                         @endif
                     </div></td>
                     <td data-label="Pekerjaan"><div class="lb-cell">{{ $b->pekerjaan }}</div></td>
                     <td data-label="Petugas"><div class="lb-cell">{{ $b->petugas }}</div></td>
-                    <td class="text-center" data-label="Paraf"><div class="lb-cell">@if($b->paraf)<img src="{{ $b->paraf }}" alt="paraf" style="max-height:40px; max-width:100%;">@else<span class="text-muted">&ndash;</span>@endif</div></td>
+                    <td class="text-center" data-label="Paraf"><div class="lb-cell">@if($b->paraf)<img src="{{ $b->paraf }}" alt="paraf" style="max-height:28px; max-width:100%;">@else<span class="text-muted">&ndash;</span>@endif</div></td>
                     <td class="text-center" data-label="Status"><div class="lb-cell">
-                        @if($b->status === 'dikembalikan')
-                            <span class="lb-status done"><i class="fas fa-box-open"></i> Dikembalikan</span>
-                            <div class="small text-muted mt-1">Disetujui oleh: {{ $b->penyetuju->personil->nama ?? $b->penyetuju->username ?? '' }}</div>
+                        @if($b->sudahDiverifikasi())
+                            <span class="lb-status done"><i class="fas fa-clipboard-check"></i> Terverifikasi</span>
+                            @if($b->kondisi_kembali)
+                                <div class="mt-1"><span class="lb-kondisi {{ $b->kondisi_kembali }}">{{ ['baik' => 'Kondisi baik', 'rusak' => 'Rusak', 'perbaikan' => 'Perlu perbaikan'][$b->kondisi_kembali] ?? $b->kondisi_kembali }}</span></div>
+                            @endif
+                            @if($b->catatan_kembali)<div class="lb-catatan">{{ $b->catatan_kembali }}</div>@endif
+                            <div class="small text-muted mt-1">Diverifikasi: {{ $b->verifikator->personil->nama ?? $b->verifikator->username ?? 'Koordinator' }}</div>
+                        @elseif($b->status === 'dikembalikan')
+                            <span class="lb-status wait"><i class="fas fa-box-open"></i> Dikembalikan</span>
+                            <div class="small text-muted mt-1">Menunggu verifikasi Koordinator</div>
                         @elseif($b->status === 'disetujui')
                             <span class="lb-status ok"><i class="fas fa-check-circle"></i> Disetujui</span>
                             <div class="small text-muted mt-1">{{ $b->penyetuju->personil->nama ?? $b->penyetuju->username ?? '' }}</div>
@@ -166,7 +196,26 @@
                         @endif
                     </div></td>
                     <td class="text-center text-nowrap" data-label="Aksi"><div class="lb-cell">
-                        @if($b->status === 'diajukan' && $pengelola)
+                        @if($pengelola && ($b->status === 'disetujui' || $b->menungguVerifikasi()))
+                            <div class="d-inline-flex gap-1 align-items-center">
+                            <button type="button" class="btn btn-primary btn-sm shadow-sm js-verifikasi"
+                                    style="font-size:0.68rem; font-weight:600; padding:.15rem .45rem;"
+                                    data-action="{{ route('peminjaman.verifikasi', $b->logbook_peminjaman_id) }}"
+                                    data-id="{{ $b->logbook_peminjaman_id }}"
+                                    data-pekerjaan="{{ $b->pekerjaan }}" data-petugas="{{ $b->petugas }}"
+                                    data-min="{{ $b->tanggal->toDateString() }}"
+                                    data-tanggal="{{ ($b->tanggal_kembali ?? today())->toDateString() }}"
+                                    data-kondisi="{{ $b->kondisi_kembali ?? 'baik' }}"
+                                    data-catatan="{{ $b->catatan_kembali }}"
+                                    title="Verifikasi pengembalian" aria-label="Verifikasi pengembalian">
+                                <i class="fas fa-clipboard-check me-1"></i>Verifikasi
+                            </button>
+                            <button type="button" class="btn btn-outline-danger btn-sm lb-btn shadow-sm js-hapus"
+                                    data-action="{{ route('peminjaman.hapus', $b->logbook_peminjaman_id) }}"
+                                    data-ket="{{ $b->pekerjaan }} · {{ $b->petugas }}"
+                                    title="Hapus catatan" aria-label="Hapus catatan"><i class="fas fa-trash"></i></button>
+                            </div>
+                        @elseif($b->status === 'diajukan' && $pengelola)
                             <div class="d-inline-flex gap-1">
                                 <form method="POST" action="{{ route('peminjaman.approve', $b->logbook_peminjaman_id) }}">@csrf
                                     <button class="btn btn-success btn-sm lb-btn shadow-sm" title="Setujui" aria-label="Setujui"><i class="fas fa-check"></i></button>
@@ -181,10 +230,10 @@
                                         data-swal-confirm="Tarik catatan ini?" data-swal-title="Tarik Catatan?" data-swal-ok="Ya, Tarik" title="Batalkan catatan" aria-label="Batalkan catatan"><i class="fas fa-undo"></i></button>
                             </form>
                         @elseif($b->status === 'ditolak' && $pengelola)
-                            <form method="POST" action="{{ route('peminjaman.hapus', $b->logbook_peminjaman_id) }}">@csrf
-                                <button type="submit" class="btn btn-outline-danger btn-sm lb-btn shadow-sm"
-                                        data-swal-confirm="Hapus catatan yang ditolak ini?" data-swal-title="Hapus Catatan?" data-swal-ok="Ya, Hapus!" data-swal-danger title="Hapus catatan" aria-label="Hapus catatan"><i class="fas fa-trash"></i></button>
-                            </form>
+                            <button type="button" class="btn btn-outline-danger btn-sm lb-btn shadow-sm js-hapus"
+                                    data-action="{{ route('peminjaman.hapus', $b->logbook_peminjaman_id) }}"
+                                    data-ket="{{ $b->pekerjaan }} · {{ $b->petugas }}"
+                                    title="Hapus catatan" aria-label="Hapus catatan"><i class="fas fa-trash"></i></button>
                         @else
                             <span class="text-muted">&ndash;</span>
                         @endif
@@ -211,7 +260,7 @@
     @endif
 </div>
 
-@if($bisaMengisi)
+@if($bisaMengisi && $alat->kondisi_barang === 'baik')
 <div class="modal fade" id="modalTambah" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
@@ -264,7 +313,7 @@
 @endif
 @if($pengelola)
 <div class="modal fade" id="modalTolak" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
             <form method="POST" id="formTolak" action="">
                 @csrf
@@ -284,13 +333,83 @@
         </div>
     </div>
 </div>
+
+<div class="modal fade" id="modalHapus" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <form method="POST" id="formHapus" action="">
+                @csrf
+                <div class="modal-header" style="background:#b02a2a; color:#fff;">
+                    <h6 class="modal-title fw-bold mb-0"><i class="fas fa-trash me-1"></i> Hapus Catatan</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="small text-muted mb-2" id="hapusKet"></div>
+                    <label class="form-label small fw-bold mb-1">Alasan penghapusan <span class="text-danger">*</span></label>
+                    <textarea name="alasan_hapus" id="hapusAlasan" class="form-control form-control-sm" rows="3" maxlength="255" placeholder="Contoh: salah input / data dobel" required></textarea>
+                    <div class="small text-muted mt-2"><i class="fas fa-info-circle me-1"></i> Catatan dihapus dari logbook, tetapi alasan dan pelakunya tercatat di Audit Trail. Kondisi alat tidak ikut berubah.</div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-sm btn-danger fw-semibold px-4">Hapus</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalVerifikasi" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <form method="POST" id="formVerifikasi" action="">
+                @csrf
+                <div class="modal-header" style="background:var(--sl-primary); color:#fff;">
+                    <h6 class="modal-title fw-bold mb-0"><i class="fas fa-clipboard-check me-1"></i> Verifikasi Pengembalian</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body">
+                    @if($errors->verifikasi->any())
+                        <div class="alert alert-danger py-2 small"><ul class="mb-0">@foreach($errors->verifikasi->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>
+                    @endif
+                    <div class="small text-muted mb-3" id="verInfo"></div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold mb-1">Tanggal Dikembalikan</label>
+                        <input type="date" name="tanggal_kembali" id="verTanggal" class="form-control form-control-sm" max="{{ date('Y-m-d') }}" required>
+                        <div class="form-text" style="font-size:0.7rem;">Boleh dikoreksi bila tanggal yang dilaporkan peminjam kurang tepat.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold mb-1">Kondisi Alat Saat Dikembalikan</label>
+                        <div class="d-flex flex-wrap gap-3">
+                            <div class="form-check"><input class="form-check-input" type="radio" name="kondisi_kembali" id="kBaik" value="baik" required><label class="form-check-label small" for="kBaik">Baik</label></div>
+                            <div class="form-check"><input class="form-check-input" type="radio" name="kondisi_kembali" id="kPerbaikan" value="perbaikan"><label class="form-check-label small" for="kPerbaikan">Perlu perbaikan</label></div>
+                            <div class="form-check"><input class="form-check-input" type="radio" name="kondisi_kembali" id="kRusak" value="rusak"><label class="form-check-label small" for="kRusak">Rusak</label></div>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold mb-1">Catatan <span class="text-danger" id="verWajib" style="display:none;">*</span></label>
+                        <textarea name="catatan_kembali" id="verCatatan" class="form-control form-control-sm" rows="3" maxlength="500" placeholder="Contoh: layar retak di pojok kanan, kabel charger hilang"></textarea>
+                        <div class="form-text" style="font-size:0.7rem;" id="verHint">Opsional bila kondisi baik.</div>
+                    </div>
+                    <div class="alert alert-warning py-2 small mb-0" id="verPeringatan" style="display:none;">
+                        <i class="fas fa-exclamation-triangle me-1"></i> Kondisi alat akan diubah dan alat tidak bisa dipinjam lagi sampai diperbaiki. Laporan juga dibuat di menu perbaikan alat.
+                    </div>
+                    <div class="small text-muted mt-3"><i class="fas fa-lock me-1"></i> Setelah disimpan, data verifikasi terkunci. Semua perubahan tercatat di Audit Trail.</div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-sm text-white fw-semibold px-4" style="background:var(--sl-primary);">Simpan Verifikasi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 @endif
 @endsection
 
 
 @push('scripts')
 @include('partials.swal-confirm')
-@if($bisaMengisi)
+@if($bisaMengisi && $alat->kondisi_barang === 'baik')
 <script>
 (function () {
     var c = document.getElementById('canvasParaf'); if (!c) return;
@@ -341,6 +460,60 @@
             new bootstrap.Modal(document.getElementById('modalTolak')).show();
         });
     });
+
+    document.querySelectorAll('.js-hapus').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.getElementById('formHapus').action = btn.dataset.action;
+            document.getElementById('hapusKet').textContent = btn.dataset.ket;
+            document.getElementById('hapusAlasan').value = '';
+            new bootstrap.Modal(document.getElementById('modalHapus')).show();
+        });
+    });
+
+    (function () {
+        var form = document.getElementById('formVerifikasi'); if (!form) return;
+        var modal = new bootstrap.Modal(document.getElementById('modalVerifikasi'));
+        var catatan = document.getElementById('verCatatan');
+
+        function sinkron() {
+            var k = form.querySelector('input[name=kondisi_kembali]:checked');
+            var bukanBaik = k && k.value !== 'baik';
+            catatan.required = !!bukanBaik;
+            document.getElementById('verWajib').style.display = bukanBaik ? 'inline' : 'none';
+            document.getElementById('verHint').textContent = bukanBaik ? 'Wajib diisi: jelaskan kerusakan atau yang perlu diperbaiki.' : 'Opsional bila kondisi baik.';
+            document.getElementById('verPeringatan').style.display = bukanBaik ? 'block' : 'none';
+        }
+        form.querySelectorAll('input[name=kondisi_kembali]').forEach(function (r) { r.addEventListener('change', sinkron); });
+
+        function buka(btn, pakaiOld) {
+            form.action = btn.dataset.action;
+            document.getElementById('verInfo').textContent = btn.dataset.pekerjaan + ' · ' + btn.dataset.petugas;
+            var t = document.getElementById('verTanggal');
+            t.min = btn.dataset.min;
+            if (!pakaiOld) {
+                t.value = btn.dataset.tanggal;
+                form.querySelector('input[name=kondisi_kembali][value="' + btn.dataset.kondisi + '"]').checked = true;
+                catatan.value = btn.dataset.catatan || '';
+            }
+            sinkron();
+            modal.show();
+        }
+
+        document.querySelectorAll('.js-verifikasi').forEach(function (btn) {
+            btn.addEventListener('click', function () { buka(btn, false); });
+        });
+
+        @if(session('buka_verifikasi'))
+            // Validasi server gagal: buka lagi jendela dengan isian sebelumnya.
+            var target = document.querySelector('.js-verifikasi[data-id="{{ (int) session('buka_verifikasi') }}"]');
+            if (target) {
+                form.querySelectorAll('input[name=kondisi_kembali]').forEach(function (r) { r.checked = r.value === @json(old('kondisi_kembali')); });
+                document.getElementById('verTanggal').value = @json(old('tanggal_kembali'));
+                catatan.value = @json(old('catatan_kembali'));
+                buka(target, true);
+            }
+        @endif
+    })();
 </script>
 @endif
 @endpush

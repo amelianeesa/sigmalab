@@ -376,6 +376,7 @@ Route::middleware(['auth', 'force.password.change', 'workspace.resolve', 'pegawa
         Route::post('/catatan/{id}/batal', [$c, 'batal'])->name('batal');
         Route::post('/catatan/{id}/hapus', [$c, 'hapus'])->name('hapus');
         Route::post('/catatan/{id}/kembali', [$c, 'kembali'])->name('kembali');
+        Route::post('/catatan/{id}/verifikasi', [$c, 'verifikasi'])->name('verifikasi');
     });
 
 });

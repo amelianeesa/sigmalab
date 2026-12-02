@@ -16,6 +16,7 @@ class LogbookPeminjaman extends BaseModel
     protected $fillable = [
         'alat_id', 'tanggal', 'rencana_kembali', 'tanggal_kembali', 'pekerjaan', 'petugas', 'paraf', 'dibuat_oleh',
         'status', 'disetujui_oleh', 'tgl_keputusan', 'catatan_approval', 'dikoreksi_pada',
+        'kondisi_kembali', 'catatan_kembali', 'diverifikasi_oleh', 'diverifikasi_pada',
     ];
 
     protected $casts = [
@@ -24,7 +25,19 @@ class LogbookPeminjaman extends BaseModel
         'tanggal_kembali' => 'date',
         'tgl_keputusan' => 'datetime',
         'dikoreksi_pada' => 'datetime',
+        'diverifikasi_pada' => 'datetime',
     ];
+
+    /** Dikembalikan peminjam, tetapi belum dicek Koordinator. */
+    public function menungguVerifikasi(): bool
+    {
+        return $this->status === 'dikembalikan' && $this->diverifikasi_pada === null;
+    }
+
+    public function sudahDiverifikasi(): bool
+    {
+        return $this->status === 'dikembalikan' && $this->diverifikasi_pada !== null;
+    }
 
     public function alat()
     {
@@ -41,11 +54,16 @@ class LogbookPeminjaman extends BaseModel
         return $this->belongsTo(User::class, 'disetujui_oleh', 'users_id');
     }
 
+    public function verifikator()
+    {
+        return $this->belongsTo(User::class, 'diverifikasi_oleh', 'users_id');
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
-        // Gambar paraf tidak dimasukkan ke audit trail agar log tidak membengkak.
         return LogOptions::defaults()
-            ->logOnly(['alat_id', 'tanggal', 'rencana_kembali', 'tanggal_kembali', 'pekerjaan', 'petugas', 'status', 'disetujui_oleh', 'catatan_approval', 'dikoreksi_pada'])
+            ->logOnly(['alat_id', 'tanggal', 'rencana_kembali', 'tanggal_kembali', 'pekerjaan', 'petugas', 'status', 'disetujui_oleh', 'catatan_approval', 'dikoreksi_pada',
+                'kondisi_kembali', 'catatan_kembali', 'diverifikasi_oleh', 'diverifikasi_pada'])
             ->logOnlyDirty()
             ->setDescriptionForEvent(fn(string $e) => "Catatan logbook peminjaman telah di-{$e}");
     }
