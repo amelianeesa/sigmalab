@@ -130,6 +130,19 @@
         border-color: var(--sl-primary);
         box-shadow: 0 0 0 0.15rem rgba(28, 117, 188, 0.15);
     }
+    .ba-table .input-group-text {
+        font-size: 0.74rem;
+        padding: 0.25rem 0.5rem;
+        background-color: var(--sl-primary-soft);
+        color: var(--sl-primary);
+        border-color: var(--sl-primary-border);
+    }
+    .ba-use-table td {
+        text-align: center;
+    }
+    .ba-use-table .form-control {
+        text-align: center;
+    }
     .ba-sep {
         border-left: 3px solid var(--sl-primary-border) !important;
     }
@@ -325,7 +338,7 @@
             <div class="card ba-card">
                 <div class="card-body p-3">
                     <div class="table-responsive">
-                        <table class="table table-bordered ba-table mb-2">
+                        <table class="table table-bordered ba-table ba-use-table mb-2">
                             <thead>
                                 <tr>
                                     <th style="width: 40px;">No.</th>
@@ -429,6 +442,10 @@ $(function () {
         return p[2] + '/' + p[1] + '/' + p[0];
     };
     const num = function (n) { return Number(n).toLocaleString('id-ID', { maximumFractionDigits: 4 }); };
+    const numSatuan = function (n) { return num(n) + (SATUAN ? ' ' + SATUAN : ''); };
+    const addonSatuan = function () {
+        return SATUAN ? '<span class="input-group-text">' + esc(SATUAN) + '</span>' : '';
+    };
     const pesanError = function (xhr) {
         const j = xhr.responseJSON || {};
         if (j.errors) { return Object.values(j.errors)[0][0]; }
@@ -460,7 +477,7 @@ $(function () {
     };
 
     function updateStok() {
-        $('.stok-sekarang').text(num(stok) + ' ' + SATUAN);
+        $('.stok-sekarang').text(numSatuan(stok));
     }
 
     function blankPem() {
@@ -648,9 +665,9 @@ $(function () {
             if (CAN && editIdx === k) {
                 const base = +(e.sisa + e.jumlah).toFixed(4);
                 return no
-                    + '<td><input type="date" id="editTgl" class="form-control form-control-sm" value="' + e.tanggal + '"></td>'
-                    + '<td><input type="number" id="editJumlah" step="any" min="0" class="form-control form-control-sm in-jumlah" data-base="' + base + '" value="' + e.jumlah + '"></td>'
-                    + '<td class="text-end sisa-prev">' + num(e.sisa) + '</td>'
+                    + '<td><input type="date" id="editTgl" class="form-control form-control-sm text-center" value="' + e.tanggal + '"></td>'
+                    + '<td><div class="input-group input-group-sm"><input type="number" id="editJumlah" step="any" min="0" class="form-control form-control-sm text-center in-jumlah" data-base="' + base + '" value="' + e.jumlah + '">' + addonSatuan() + '</div></td>'
+                    + '<td class="text-center sisa-prev">' + numSatuan(e.sisa) + '</td>'
                     + '<td class="text-center text-nowrap">'
                     + '<button type="button" class="btn btn-sl-primary btn-action-sm use-simpan" data-k="' + k + '" title="Simpan"><i class="bi bi-check-lg"></i></button> '
                     + '<button type="button" class="btn btn-sl-outline btn-action-sm use-batal" title="Batal"><i class="bi bi-x-lg"></i></button>'
@@ -659,8 +676,8 @@ $(function () {
 
             return no
                 + '<td class="text-center">' + tgl(e.tanggal) + '</td>'
-                + '<td class="text-end">' + num(e.jumlah) + '</td>'
-                + '<td class="text-end">' + num(e.sisa) + '</td>'
+                + '<td class="text-center">' + numSatuan(e.jumlah) + '</td>'
+                + '<td class="text-center">' + numSatuan(e.sisa) + '</td>'
                 + (CAN
                     ? '<td class="text-center text-nowrap">'
                         + '<button type="button" class="btn btn-sl-outline btn-action-sm use-edit" data-k="' + k + '" title="Edit"><i class="bi bi-pencil"></i></button> '
@@ -671,9 +688,9 @@ $(function () {
 
         if (CAN && k === penggunaan.length) {
             return no
-                + '<td><input type="date" id="draftTgl" class="form-control form-control-sm" value="' + draft.tanggal + '"></td>'
-                + '<td><input type="number" id="draftJumlah" step="any" min="0" class="form-control form-control-sm in-jumlah" data-base="' + stok + '" value="' + draft.jumlah + '" placeholder="Jumlah"></td>'
-                + '<td class="text-end sisa-prev">' + num(stok) + '</td>'
+                + '<td><input type="date" id="draftTgl" class="form-control form-control-sm text-center" value="' + draft.tanggal + '"></td>'
+                + '<td><div class="input-group input-group-sm"><input type="number" id="draftJumlah" step="any" min="0" class="form-control form-control-sm text-center in-jumlah" data-base="' + stok + '" value="' + draft.jumlah + '" placeholder="Jumlah">' + addonSatuan() + '</div></td>'
+                + '<td class="text-center sisa-prev">' + numSatuan(stok) + '</td>'
                 + '<td class="text-center"><button type="button" class="btn btn-sl-primary btn-action-sm use-simpan" data-k="' + k + '" title="Simpan"><i class="bi bi-check-lg"></i></button></td>';
         }
 
@@ -726,12 +743,12 @@ $(function () {
         const cell = $(this).closest('td').next('.sisa-prev');
 
         if (isNaN(v)) {
-            cell.removeClass('text-danger fw-bold').text(num(base));
+            cell.removeClass('text-danger fw-bold').text(numSatuan(base));
             return;
         }
 
         const sisa = +(base - v).toFixed(4);
-        cell.toggleClass('text-danger fw-bold', sisa < 0).text(num(sisa));
+        cell.toggleClass('text-danger fw-bold', sisa < 0).text(numSatuan(sisa));
     });
 
     $('#tbodyUse').on('click', '.use-edit', function () {
