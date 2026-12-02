@@ -155,13 +155,8 @@ class HistoricalBahanAcuanController extends Controller
 
         $form = BahanAcuan::findOrFail($id);
 
-        if ($form->penggunaan()->exists()) {
-            return redirect()
-                ->route('bahan-acuan.show', $form->bahan_acuan_id)
-                ->with('error', 'Form tidak bisa dihapus karena masih memiliki catatan penggunaan. Hapus catatan penggunaannya dahulu agar stok kembali ke Data Barang.');
-        }
-
         DB::transaction(function () use ($form) {
+            $form->penggunaan()->delete();
             $form->pemeriksaan()->delete();
             $form->delete();
         });
