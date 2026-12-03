@@ -49,11 +49,25 @@ class LogbookController extends Controller
         return Alat::where('dapat_dipinjam', true);
     }
 
+    /**
+     * Pastikan hasil evaluasi kalibrasi terbaru alat mengizinkan peminjaman.
+     * Aturannya ada di Alat::kelayakanKalibrasi(); di sini hanya menolaknya di sisi server.
+     */
+    private function pastikanKelayakanKalibrasi(Alat $alat): void
+    {
+        $kelayakan = $alat->kelayakanKalibrasi();
+
+        if (!$kelayakan['boleh_dipinjam']) {
+            throw ValidationException::withMessages(['pekerjaan' => $kelayakan['pesan']]);
+        }
+    }
+
     public function index(Request $request)
     {
         $cari = trim((string) $request->input('search', ''));
 
         $alatList = $this->alatBisaDipinjam()
+            ->with('evaluasiKalibrasiTerbaru')
             ->when($cari !== '', function ($q) use ($cari) {
                 $like = '%' . addcslashes($cari, '%_\\') . '%';
                 $q->where(fn($w) => $w->where('nama_alat', 'like', $like)->orWhere('kode_alat', 'like', $like));
@@ -83,7 +97,7 @@ class LogbookController extends Controller
 
     public function show(Request $request, $id)
     {
-        $alat = $this->alatBisaDipinjam()->findOrFail($id);
+        $alat = $this->alatBisaDipinjam()->with('evaluasiKalibrasiTerbaru')->findOrFail($id);
         $cari = trim((string) $request->input('search', ''));
         $perHalaman = 10;
 
@@ -104,6 +118,7 @@ class LogbookController extends Controller
 
         return view('peminjaman.logbook', [
             'alat' => $alat,
+            'kelayakan' => $alat->kelayakanKalibrasi(),
             'baris' => $baris,
             'cari' => $cari,
             'bisaMengisi' => $this->bisaMengisi(),
@@ -121,6 +136,8 @@ class LogbookController extends Controller
         if ($alat->kondisi_barang !== 'baik') {
             throw ValidationException::withMessages(['pekerjaan' => 'Alat ini sedang rusak/perbaikan dan tidak dapat dipinjam.']);
         }
+
+        $this->pastikanKelayakanKalibrasi($alat);
 
         $data = $request->validate([
             'tanggal' => 'required|date',
@@ -160,6 +177,13 @@ class LogbookController extends Controller
 
         $c = LogbookPeminjaman::findOrFail($id);
         abort_unless($c->status === 'diajukan', 422, 'Status catatan sudah berubah.');
+
+        // Evaluasi kalibrasi bisa berubah setelah pengajuan dibuat; cek ulang saat persetujuan.
+        $kelayakan = $c->alat?->kelayakanKalibrasi();
+        if ($kelayakan && !$kelayakan['boleh_dipinjam']) {
+            return back()->with('error', $kelayakan['pesan'] . ' Peminjaman tidak dapat disetujui; gunakan Tolak bila perlu.');
+        }
+
         $c->update(['status' => 'disetujui', 'disetujui_oleh' => Auth::id(), 'tgl_keputusan' => now()]);
 
         $this->notifUser($c->dibuat_oleh, 'Peminjaman alat Anda disetujui Koordinator.', route('peminjaman.alat', $c->alat_id));
