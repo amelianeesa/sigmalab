@@ -287,7 +287,7 @@
     <x-qc-breadcrumb active="In-House" />
 
     @php
-        $allowedRoles = ['Admin Aplikasi', 'Analis Lab', 'Koordinator Laboratorium'];
+        $allowedRoles = ['Analis Lab', 'Koordinator Laboratorium'];
         $userRoleName = Auth::user()->role->nama_role ?? '';
         $canCreateSampel = in_array($userRoleName, $allowedRoles);
     @endphp
@@ -303,9 +303,11 @@
                     <i class="fas fa-plus me-1"></i> Buat Sampel Baru
                 </a>
             @endif
-            <a href="{{ route('qc-harian.create') }}" class="btn btn-corporate-blue btn-sm py-1.5 px-3 shadow-sm fw-semibold" style="font-size: 0.8rem;">
-                <i class="fas fa-play me-1"></i> Mulai Pengujian Harian QC
-            </a>
+            @if($canCreateSampel)
+                <a href="{{ route('qc-harian.create') }}" class="btn btn-corporate-blue btn-sm py-1.5 px-3 shadow-sm fw-semibold" style="font-size: 0.8rem;">
+                    <i class="fas fa-play me-1"></i> Mulai Pengujian Harian QC
+                </a>
+            @endif
         </div>
     </div>
 
@@ -351,15 +353,18 @@
             </form>
 
             <div class="d-flex justify-content-end gap-2 mb-2">
-                <form action="{{ route('qc-inhouse.archive') }}" method="POST" id="formArchiveInhouse" class="d-inline">
-                    @csrf
-                    <input type="hidden" name="unarchive" value="{{ !empty($isArsip) ? '1' : '0' }}">
-                    <div id="archive-inputs-inhouse"></div>
-                    <button type="submit" id="btnArchiveInhouse" class="btn btn-sm {{ !empty($isArsip) ? 'btn-success' : 'btn-warning text-dark' }}" disabled>
-                        <i class="fas {{ !empty($isArsip) ? 'fa-box-open' : 'fa-archive' }} me-1"></i>
-                        {{ !empty($isArsip) ? 'Keluarkan dari Arsip' : 'Arsipkan Terpilih' }}
-                    </button>
-                </form>
+                @if($canCreateSampel)
+                    <form action="{{ route('qc-inhouse.archive') }}" method="POST" id="formArchiveInhouse" class="d-inline">
+                        @csrf
+                        <input type="hidden" name="unarchive" value="{{ !empty($isArsip) ? '1' : '0' }}">
+                        <div id="archive-inputs-inhouse"></div>
+                        <button type="submit" id="btnArchiveInhouse" class="btn btn-sm {{ !empty($isArsip) ? 'btn-success' : 'btn-warning text-dark' }}" disabled>
+                            <i class="fas {{ !empty($isArsip) ? 'fa-box-open' : 'fa-archive' }} me-1"></i>
+                            {{ !empty($isArsip) ? 'Keluarkan dari Arsip' : 'Arsipkan Terpilih' }}
+                        </button>
+                    </form>
+                @endif
+                
                 @if(!empty($isArsip))
                     <a href="{{ route('qc-inhouse.index') }}" class="btn btn-sm btn-primary"><i class="fas fa-arrow-left me-1"></i> Data Aktif</a>
                 @else
@@ -371,7 +376,9 @@
                 <table class="table table-bordered table-striped align-middle text-center mb-0 qc-table" style="font-size: 0.78rem;">
                     <thead class="align-middle">
                         <tr>
-                            <th style="width: 35px;"><input type="checkbox" class="form-check-input" id="checkAllInhouse"></th>
+                            @if($canCreateSampel)
+                                <th style="width: 35px;"><input type="checkbox" class="form-check-input" id="checkAllInhouse"></th>
+                            @endif
                             <th style="width: 45px;">No.</th>
                             <th style="width: 95px; max-width: 95px;">Kode Batch</th>
                             <th>Nama Sampel</th>
@@ -386,7 +393,9 @@
                     <tbody>
                         @forelse($sampels as $index => $s)
                             <tr>
-                                <td><input type="checkbox" class="form-check-input chk-inhouse" value="{{ $s->sampel_inhouse_id }}"></td>
+                                @if($canCreateSampel)
+                                    <td><input type="checkbox" class="form-check-input chk-inhouse" value="{{ $s->sampel_inhouse_id }}"></td>
+                                @endif
                                 <td>{{ $sampels->firstItem() + $index }}</td>
                                 <td class="kode-batch-cell"><code class="text-dark fw-bold">{{ $s->kode_batch ?? '-' }}</code></td>
                                 <td class="text-start fw-bold">{{ $s->nama_sampel }}</td>
@@ -410,7 +419,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="10" class="text-center text-muted py-3">Belum ada data sampel In-House.</td>
+                                <td colspan="{{ $canCreateSampel ? 10 : 9 }}" class="text-center text-muted py-3">Belum ada data sampel In-House.</td>
                             </tr>
                         @endforelse
                     </tbody>

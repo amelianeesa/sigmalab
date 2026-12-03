@@ -178,59 +178,65 @@ Route::middleware(['auth', 'force.password.change', 'workspace.resolve', 'pegawa
 
     Route::middleware('workspace:LAB')->group(function () {
 
-        // Parameter Uji & CRM
-        Route::resource('parameter-uji', ParameterUjiController::class);
-        Route::get('/parameter-uji/{parameter_uji}/calculate-stats', [ParameterUjiController::class, 'calculateHistoricalStats'])->name('parameter-uji.calculate-stats');
-        Route::get('/parameter-uji/{parameter_uji}/control-chart', [ParameterUjiController::class, 'controlChart'])->name('parameter-uji.control-chart');
-        Route::match(['get', 'post'], 'parameter-uji/{parameter_uji}/cetak', [ParameterUjiController::class, 'cetakControlChart'])->name('parameter-uji.cetak-control-chart');
-        Route::post('/parameter-uji/store-crm', [ParameterUjiController::class, 'storeCrmKatalog'])->name('parameter-uji.store-crm');
+    // Parameter Uji & CRM
+    Route::resource('parameter-uji', ParameterUjiController::class);
+    Route::get('/parameter-uji/{parameter_uji}/calculate-stats', [ParameterUjiController::class, 'calculateHistoricalStats'])->name('parameter-uji.calculate-stats');
+    Route::get('/parameter-uji/{parameter_uji}/control-chart', [ParameterUjiController::class, 'controlChart'])->name('parameter-uji.control-chart');
+    Route::match(['get', 'post'], 'parameter-uji/{parameter_uji}/cetak', [ParameterUjiController::class, 'cetakControlChart'])->name('parameter-uji.cetak-control-chart');
+    Route::post('/parameter-uji/store-crm', [ParameterUjiController::class, 'storeCrmKatalog'])->name('parameter-uji.store-crm');
 
-        // CRM Katalog CRUD
-        Route::resource('crm-katalog', \App\Http\Controllers\CrmKatalogController::class);
-        Route::post('crm-katalog/{id}/sertifikat', [\App\Http\Controllers\CrmKatalogController::class, 'storeSertifikat'])->name('crm-katalog.store-sertifikat');
-        Route::delete('crm-katalog/{id}/sertifikat/{sertifikat_id}', [\App\Http\Controllers\CrmKatalogController::class, 'destroySertifikat'])->name('crm-katalog.destroy-sertifikat');
-        Route::get('crm-katalog/{id}/verifikasi-administratif', [\App\Http\Controllers\CrmKatalogController::class, 'verifikasiAdministratifForm'])->name('crm-katalog.verifikasi-administratif.form');
-        Route::post('crm-katalog/{id}/verifikasi-administratif', [\App\Http\Controllers\CrmKatalogController::class, 'verifikasiAdministratifStore'])->name('crm-katalog.verifikasi-administratif.store');
-        Route::get('crm-katalog/{id}/verifikasi-teknis', [\App\Http\Controllers\CrmKatalogController::class, 'verifikasiTeknisForm'])->name('crm-katalog.verifikasi-teknis.form');
-        Route::post('crm-katalog/{id}/verifikasi-teknis', [\App\Http\Controllers\CrmKatalogController::class, 'verifikasiTeknisStore'])->name('crm-katalog.verifikasi-teknis.store');
-        Route::get('crm-katalog/{katalog_id}/investigasi/{verif_id}', [\App\Http\Controllers\CrmKatalogController::class, 'investigasiVerifTeknis'])->name('crm-katalog.verifikasi-teknis.investigasi');
-        Route::post('crm-katalog/{katalog_id}/investigasi/{verif_id}', [\App\Http\Controllers\CrmKatalogController::class, 'storeInvestigasiVerifTeknis'])->name('crm-katalog.verifikasi-teknis.investigasi.store');
-        Route::post('crm-katalog/archive', [CrmKatalogController::class, 'archive'])->name('crm-katalog.archive');
+    // CRM Katalog CRUD
+    Route::resource('crm-katalog', \App\Http\Controllers\CrmKatalogController::class);
+    Route::post('crm-katalog/{id}/sertifikat', [\App\Http\Controllers\CrmKatalogController::class, 'storeSertifikat'])->name('crm-katalog.store-sertifikat');
+    Route::delete('crm-katalog/{id}/sertifikat/{sertifikat_id}', [\App\Http\Controllers\CrmKatalogController::class, 'destroySertifikat'])->name('crm-katalog.destroy-sertifikat');
+    Route::get('crm-katalog/{id}/verifikasi-administratif', [\App\Http\Controllers\CrmKatalogController::class, 'verifikasiAdministratifForm'])->name('crm-katalog.verifikasi-administratif.form');
+    Route::post('crm-katalog/{id}/verifikasi-administratif', [\App\Http\Controllers\CrmKatalogController::class, 'verifikasiAdministratifStore'])->name('crm-katalog.verifikasi-administratif.store');
+    Route::get('crm-katalog/{id}/verifikasi-teknis', [\App\Http\Controllers\CrmKatalogController::class, 'verifikasiTeknisForm'])->name('crm-katalog.verifikasi-teknis.form');
+    Route::post('crm-katalog/{id}/verifikasi-teknis', [\App\Http\Controllers\CrmKatalogController::class, 'verifikasiTeknisStore'])->name('crm-katalog.verifikasi-teknis.store');
+    Route::get('crm-katalog/{katalog_id}/investigasi/{verif_id}', [\App\Http\Controllers\CrmKatalogController::class, 'investigasiVerifTeknis'])->name('crm-katalog.verifikasi-teknis.investigasi');
+    Route::post('crm-katalog/{katalog_id}/investigasi/{verif_id}', [\App\Http\Controllers\CrmKatalogController::class, 'storeInvestigasiVerifTeknis'])->name('crm-katalog.verifikasi-teknis.investigasi.store');
+    Route::post('crm-katalog/archive', [CrmKatalogController::class, 'archive'])->name('crm-katalog.archive');
 
-        // Pengujian Harian QC CRM
-        Route::resource('qc-crm', \App\Http\Controllers\QcCrmController::class);
+    // Pengujian Harian QC CRM
+    Route::middleware('role:Koordinator Laboratorium,Analis Lab,Kabid Inspeksi dan Solusi Perdagangan,Kabid Dukungan Bisnis,Admin Aplikasi')->group(function () {
+        Route::resource('qc-crm', \App\Http\Controllers\QcCrmController::class)->only(['index', 'show']);
         Route::get('qc-crm/chart/data', [\App\Http\Controllers\QcCrmController::class, 'chartData'])->name('qc-crm.chart.data');
         Route::get('api/crm-katalog/{id}/parameters', [\App\Http\Controllers\QcCrmController::class, 'apiGetParameters'])->name('api.crm-katalog.parameters');
-        Route::get('qc-crm/{id}/investigasi', [\App\Http\Controllers\QcCrmController::class, 'investigasi'])->name('qc-crm.investigasi');
-        Route::post('qc-crm/{id}/investigasi', [\App\Http\Controllers\QcCrmController::class, 'storeInvestigasi'])->name('qc-crm.investigasi.store');
         Route::get('qc-crm/{id}/investigasi/pdf', [\App\Http\Controllers\QcCrmController::class, 'cetakInvestigasiPdf'])->name('qc-crm.investigasi.pdf');
-        Route::post('qc-crm/archive', [QcCrmController::class, 'archive'])->name('qc-crm.archive');
 
-        // QC Uji Banding & Toleransi
-        Route::get('qc-uji-banding/master-toleransi', [ParameterToleransiController::class, 'index'])->name('master.toleransi.index');
-        Route::post('qc-uji-banding/master-toleransi', [ParameterToleransiController::class, 'store'])->name('master.toleransi.store');
-        Route::put('qc-uji-banding/master-toleransi/{id}', [ParameterToleransiController::class, 'update'])->name('master.toleransi.update');
-        Route::delete('qc-uji-banding/master-toleransi/{id}', [ParameterToleransiController::class, 'destroy'])->name('master.toleransi.destroy');
-        Route::post('qc-uji-banding/draft', [QcUjiBandingController::class, 'storeDraft'])->name('qc-uji-banding.draft.store');
-        Route::resource('qc-uji-banding', QcUjiBandingController::class);
-        Route::get('qc-uji-banding/{id}/investigasi/{param_id}', [QcUjiBandingController::class, 'investigasi'])->name('qc-uji-banding.investigasi');
-        Route::put('qc-uji-banding/{id}/investigasi/{param_id}', [QcUjiBandingController::class, 'storeInvestigasi'])->name('qc-uji-banding.store-investigasi');
-        Route::get('qc-uji-banding/{id}/cetak/pdf/{param_id}', [QcUjiBandingController::class, 'cetakLksPdf'])->name('qc-uji-banding.cetak.pdf');
-        Route::get('qc-uji-banding/{id}/cetak/word/{param_id}', [QcUjiBandingController::class, 'cetakLksWord'])->name('qc-uji-banding.cetak.word');
-        Route::get('qc-uji-banding/{id}/evaluasi', [QcUjiBandingController::class, 'evaluasiForm'])->name('qc-uji-banding.evaluasi.form');
-        Route::post('qc-uji-banding/{id}/evaluasi', [QcUjiBandingController::class, 'evaluasiStore'])->name('qc-uji-banding.evaluasi.store');
-        Route::get('qc-uji-banding/{id}/ringkasan', [QcUjiBandingController::class, 'ringkasanUnjukKerja'])->name('qc-uji-banding.ringkasan');
-        Route::post('qc-uji-banding/{id}/upload-vendor-file', [QcUjiBandingController::class, 'uploadVendorFile'])->name('qc-uji-banding.upload-vendor-file');
-        Route::delete('qc-uji-banding/{id}/hapus-vendor-file', [QcUjiBandingController::class, 'hapusVendorFile'])->name('qc-uji-banding.hapus-vendor-file');
-        Route::get('qc-uji-banding/{id}/download-vendor-file', [QcUjiBandingController::class, 'downloadVendorFile'])->name('qc-uji-banding.download-vendor-file');
+        Route::middleware('role:Koordinator Laboratorium,Analis Lab')->group(function () {
+            Route::resource('qc-crm', \App\Http\Controllers\QcCrmController::class)->except(['index', 'show']);
+            Route::get('qc-crm/{id}/investigasi', [\App\Http\Controllers\QcCrmController::class, 'investigasi'])->name('qc-crm.investigasi');
+            Route::post('qc-crm/{id}/investigasi', [\App\Http\Controllers\QcCrmController::class, 'storeInvestigasi'])->name('qc-crm.investigasi.store');
+            Route::post('qc-crm/archive', [QcCrmController::class, 'archive'])->name('qc-crm.archive');
+        });
+    });
 
-        // AFT Kalibrasi Endpoints
-        Route::post('aft-kalibrasi', [QcUjiBandingController::class, 'aftKalibrasiStore'])->name('aft.kalibrasi.store');
-        Route::get('aft-kalibrasi', [QcUjiBandingController::class, 'aftKalibrasiList'])->name('aft.kalibrasi.list');
-        Route::get('aft-kalibrasi/{id}', [QcUjiBandingController::class, 'aftKalibrasiShow'])->name('aft.kalibrasi.show');
+    // QC Uji Banding & Toleransi
+    Route::get('qc-uji-banding/master-toleransi', [ParameterToleransiController::class, 'index'])->name('master.toleransi.index');
+    Route::post('qc-uji-banding/master-toleransi', [ParameterToleransiController::class, 'store'])->name('master.toleransi.store');
+    Route::put('qc-uji-banding/master-toleransi/{id}', [ParameterToleransiController::class, 'update'])->name('master.toleransi.update');
+    Route::delete('qc-uji-banding/master-toleransi/{id}', [ParameterToleransiController::class, 'destroy'])->name('master.toleransi.destroy');
+    Route::post('qc-uji-banding/draft', [QcUjiBandingController::class, 'storeDraft'])->name('qc-uji-banding.draft.store');
+    Route::resource('qc-uji-banding', QcUjiBandingController::class);
+    Route::get('qc-uji-banding/{id}/investigasi/{param_id}', [QcUjiBandingController::class, 'investigasi'])->name('qc-uji-banding.investigasi');
+    Route::put('qc-uji-banding/{id}/investigasi/{param_id}', [QcUjiBandingController::class, 'storeInvestigasi'])->name('qc-uji-banding.store-investigasi');
+    Route::get('qc-uji-banding/{id}/cetak/pdf/{param_id}', [QcUjiBandingController::class, 'cetakLksPdf'])->name('qc-uji-banding.cetak.pdf');
+    Route::get('qc-uji-banding/{id}/cetak/word/{param_id}', [QcUjiBandingController::class, 'cetakLksWord'])->name('qc-uji-banding.cetak.word');
+    Route::get('qc-uji-banding/{id}/evaluasi', [QcUjiBandingController::class, 'evaluasiForm'])->name('qc-uji-banding.evaluasi.form');
+    Route::post('qc-uji-banding/{id}/evaluasi', [QcUjiBandingController::class, 'evaluasiStore'])->name('qc-uji-banding.evaluasi.store');
+    Route::get('qc-uji-banding/{id}/ringkasan', [QcUjiBandingController::class, 'ringkasanUnjukKerja'])->name('qc-uji-banding.ringkasan');
+    Route::post('qc-uji-banding/{id}/upload-vendor-file', [QcUjiBandingController::class, 'uploadVendorFile'])->name('qc-uji-banding.upload-vendor-file');
+    Route::delete('qc-uji-banding/{id}/hapus-vendor-file', [QcUjiBandingController::class, 'hapusVendorFile'])->name('qc-uji-banding.hapus-vendor-file');
+    Route::get('qc-uji-banding/{id}/download-vendor-file', [QcUjiBandingController::class, 'downloadVendorFile'])->name('qc-uji-banding.download-vendor-file');
 
-        Route::get('/laporan-investigasi', [\App\Http\Controllers\LaporanInvestigasiController::class, 'index'])
-            ->name('laporan-investigasi.index');
+    // AFT Kalibrasi Endpoints
+    Route::post('aft-kalibrasi', [QcUjiBandingController::class, 'aftKalibrasiStore'])->name('aft.kalibrasi.store');
+    Route::get('aft-kalibrasi', [QcUjiBandingController::class, 'aftKalibrasiList'])->name('aft.kalibrasi.list');
+    Route::get('aft-kalibrasi/{id}', [QcUjiBandingController::class, 'aftKalibrasiShow'])->name('aft.kalibrasi.show');
+
+    Route::get('/laporan-investigasi', [\App\Http\Controllers\LaporanInvestigasiController::class, 'index'])
+        ->name('laporan-investigasi.index');
     }); // end workspace:LAB (parameter uji, CRM, QC uji banding)
 
     // Library
@@ -317,54 +323,54 @@ Route::middleware(['auth', 'force.password.change', 'workspace.resolve', 'pegawa
 
     Route::middleware('workspace:LAB')->group(function () {
 
-        // Verifikasi Mutu & QC
-        Route::get('verifikasi-mutu', [VerifikasiMutuController::class, 'index'])->name('verifikasi-mutu.index');
+    // Verifikasi Mutu & QC
+    Route::get('verifikasi-mutu', [VerifikasiMutuController::class, 'index'])->name('verifikasi-mutu.index');
 
-        Route::prefix('qc-inhouse')->name('qc-inhouse.')->group(function () {
+        Route::prefix('qc-inhouse')->name('qc-inhouse.')
+        ->middleware('role:Koordinator Laboratorium,Analis Lab,Kabid Inspeksi dan Solusi Perdagangan,Kabid Dukungan Bisnis,Admin Aplikasi')
+        ->group(function () {
             Route::get('/', [QcInhouseController::class, 'index'])->name('index');
-            Route::get('/create', [QcInhouseController::class, 'create'])->name('create');
-            Route::post('/', [QcInhouseController::class, 'store'])->name('store');
-            Route::get('/{id}', [QcInhouseController::class, 'show'])->name('show');
-
-            Route::get('/{id}/pemilihan', [QcInhouseController::class, 'showPemilihan'])->name('pemilihan');
-
-            Route::get('/{id}/preparasi', [QcInhouseController::class, 'showPreparasi'])->name('preparasi');
-            Route::post('/{id}/preparasi', [QcInhouseController::class, 'storePreparasi'])->name('preparasi.store');
             Route::get('/{id}/cetak-label', [QcInhouseController::class, 'cetakLabel'])->name('cetak-label');
 
-            Route::get('/{id}/instruksi-homogenitas', [QcInhouseController::class, 'showInstruksiHomogenitas'])->name('instruksi-homogenitas');
-            Route::get('/{id}/homogenitas', [QcInhouseController::class, 'showHomogenitas'])->name('homogenitas');
-            Route::post('/{id}/homogenitas', [QcInhouseController::class, 'storeHomogenitas'])->name('homogenitas.store');
+            Route::middleware('role:Koordinator Laboratorium,Analis Lab')->group(function () {
+                Route::get('/create', [QcInhouseController::class, 'create'])->name('create');
+                Route::post('/', [QcInhouseController::class, 'store'])->name('store');
+                Route::get('/{id}/pemilihan', [QcInhouseController::class, 'showPemilihan'])->name('pemilihan');
+                Route::get('/{id}/preparasi', [QcInhouseController::class, 'showPreparasi'])->name('preparasi');
+                Route::post('/{id}/preparasi', [QcInhouseController::class, 'storePreparasi'])->name('preparasi.store');
+                Route::get('/{id}/instruksi-homogenitas', [QcInhouseController::class, 'showInstruksiHomogenitas'])->name('instruksi-homogenitas');
+                Route::get('/{id}/homogenitas', [QcInhouseController::class, 'showHomogenitas'])->name('homogenitas');
+                Route::post('/{id}/homogenitas', [QcInhouseController::class, 'storeHomogenitas'])->name('homogenitas.store');
+                Route::get('/{id}/penetapan-target', [QcInhouseController::class, 'showPenetapanTarget'])->name('penetapan-target');
+                Route::post('/{id}/penetapan-target', [QcInhouseController::class, 'storePenetapanTarget'])->name('penetapan-target.store');
+                Route::get('/{id}/stabilitas', [QcInhouseController::class, 'showStabilitas'])->name('stabilitas');
+                Route::post('/{id}/stabilitas', [QcInhouseController::class, 'storeStabilitas'])->name('stabilitas.store');
+                Route::post('/{id}/aktifkan', [QcInhouseController::class, 'aktifkan'])->name('aktifkan');
+                Route::post('/{id}/nonaktifkan', [QcInhouseController::class, 'nonaktifkan'])->name('nonaktifkan');
+                Route::post('/{id}/investigasi', [QcInhouseController::class, 'storeInvestigasi'])->name('investigasi');
+                Route::post('/{id}/preparasi-ulang', [QcInhouseController::class, 'preparasiUlang'])->name('preparasi-ulang');
+                Route::post('/archive', [QcInhouseController::class, 'archive'])->name('archive');
+            });
 
-            Route::get('/{id}/penetapan-target', [QcInhouseController::class, 'showPenetapanTarget'])->name('penetapan-target');
-            Route::post('/{id}/penetapan-target', [QcInhouseController::class, 'storePenetapanTarget'])->name('penetapan-target.store');
-
-            Route::get('/{id}/stabilitas', [QcInhouseController::class, 'showStabilitas'])->name('stabilitas');
-            Route::post('/{id}/stabilitas', [QcInhouseController::class, 'storeStabilitas'])->name('stabilitas.store');
-
-            Route::post('/{id}/aktifkan', [QcInhouseController::class, 'aktifkan'])->name('aktifkan');
-            Route::post('/{id}/nonaktifkan', [QcInhouseController::class, 'nonaktifkan'])->name('nonaktifkan');
-            Route::post('/{id}/investigasi', [QcInhouseController::class, 'storeInvestigasi'])->name('investigasi');
-            Route::post('/{id}/preparasi-ulang', [QcInhouseController::class, 'preparasiUlang'])->name('preparasi-ulang');
-
-            Route::post('/archive', [QcInhouseController::class, 'archive'])->name('archive');
+            Route::get('/{id}', [QcInhouseController::class, 'show'])->name('show');
         });
 
-        Route::prefix('qc-harian')->name('qc-harian.')->group(function () {
-            Route::get('/', [QcHarianController::class, 'index'])->name('index');
-            Route::get('/create', [QcHarianController::class, 'create'])->name('create');
-            Route::post('/', [QcHarianController::class, 'store'])->name('store');
-            Route::get('/{id}/edit', [QcHarianController::class, 'edit'])->name('edit');
-            Route::put('/{id}', [QcHarianController::class, 'update'])->name('update');
-            Route::get('/draft/{id}/edit', [QcHarianController::class, 'editDraft'])->name('draft.edit');
-            Route::delete('/draft/{id}', [QcHarianController::class, 'destroyDraft'])->name('draft.destroy');
-            Route::get('/print-pdf', [QcHarianController::class, 'printPdf'])->name('print-pdf');
-            Route::get('/{parameter_uji_id}/chart', [QcHarianController::class, 'chart'])->name('chart');
-            Route::get('/{id}/investigasi', [QcHarianController::class, 'investigasi'])->name('investigasi');
-            Route::post('/{id}/investigasi', [QcHarianController::class, 'storeInvestigasi'])->name('investigasi.store');
-            Route::get('/{id}/investigasi/pdf', [QcHarianController::class, 'cetakInvestigasiPdf'])->name('investigasi.pdf');
-            Route::post('/archive', [QcHarianController::class, 'archive'])->name('archive');
-        });
+    Route::prefix('qc-harian')->name('qc-harian.')->group(function () {
+        Route::get('/', [QcHarianController::class, 'index'])->name('index');
+        Route::get('/create', [QcHarianController::class, 'create'])->name('create');
+        Route::post('/', [QcHarianController::class, 'store'])->name('store');
+        Route::get('/{id}/edit', [QcHarianController::class, 'edit'])->name('edit');
+        Route::put('/{id}', [QcHarianController::class, 'update'])->name('update');
+        Route::get('/draft/{id}/edit', [QcHarianController::class, 'editDraft'])->name('draft.edit');
+        Route::delete('/draft/{id}', [QcHarianController::class, 'destroyDraft'])->name('draft.destroy');
+        Route::get('/print-pdf', [QcHarianController::class, 'printPdf'])->name('print-pdf');
+        Route::get('/{parameter_uji_id}/chart', [QcHarianController::class, 'chart'])->name('chart');
+        Route::get('/{id}/investigasi', [QcHarianController::class, 'investigasi'])->name('investigasi');
+        Route::post('/{id}/investigasi', [QcHarianController::class, 'storeInvestigasi'])->name('investigasi.store');
+        Route::get('/{id}/investigasi/pdf', [QcHarianController::class, 'cetakInvestigasiPdf'])->name('investigasi.pdf');
+        Route::post('/archive', [QcHarianController::class, 'archive'])->name('archive');
+    });
+
     }); // end workspace:LAB (verifikasi mutu, qc-inhouse, qc-harian)
 
     // Peminjaman Alat berbentuk logbook per alat (khusus workspace Non-Lab)
