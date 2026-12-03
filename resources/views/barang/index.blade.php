@@ -311,10 +311,9 @@
 <div class="container-fluid dashboard-container">
 
     @php
-        $allowedManageRoles = ['Koordinator Laboratorium', 'GA', 'Analis Lab', 'Admin Aplikasi'];
+        $allowedManageRoles = ['Admin Aplikasi', 'Koordinator Laboratorium', 'Analis Lab', 'GA'];
         $userRoleName = Auth::user()->role->nama_role ?? '';
-        $canManageBarang = in_array($userRoleName, $allowedManageRoles);
-        $canTambahBarang = $canManageBarang || $userRoleName === \App\Enums\PeranPengguna::PEGAWAI->value;
+        $canManageBarang = in_array($userRoleName, $allowedManageRoles, true);
 
         $barangHabisCount = 0;
         $barangMenipisCount = 0;
@@ -355,7 +354,7 @@
             <button type="button" class="btn btn-success-standard shadow-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#cetakPeriodeModal">
                 <i class="fas fa-print"></i> <span>Cetak Laporan Periode</span>
             </button>
-            @if($canTambahBarang)
+            @if($canManageBarang)
             <a href="{{ route('barang.create') }}" class="btn btn-corporate-blue shadow-sm fw-semibold">
                 <i class="fas fa-plus"></i> <span>Tambah Barang/Bahan</span>
             </a>
@@ -411,7 +410,7 @@
                             <th rowspan="2" class="text-center align-middle">Nilai</th>
                             <th rowspan="2" class="text-center align-middle">Kondisi</th>
                             <th rowspan="2" class="text-center align-middle col-expired">Tanggal Expired Date</th>
-                            @if($canManageBarang && Auth::user()->role->nama_role != \App\Enums\PeranPengguna::KABID_DUKUNGAN_BISNIS->value && Auth::user()->role->nama_role != \App\Enums\PeranPengguna::KABID_INSPEKSI->value)
+                            @if($canManageBarang)
                             <th rowspan="2" class="text-center align-middle" style="width: 90px;">Aksi</th>
                             @endif
                         </tr>
@@ -491,7 +490,7 @@
                                     {{ $item->tgl_exp ? \Carbon\Carbon::parse($item->tgl_exp)->format('d M Y') : '-' }}
                                 @endif
                             </td>
-                            @if($canManageBarang && Auth::user()->role->nama_role != \App\Enums\PeranPengguna::KABID_DUKUNGAN_BISNIS->value && Auth::user()->role->nama_role != \App\Enums\PeranPengguna::KABID_INSPEKSI->value)
+                            @if($canManageBarang)
                             <td class="text-nowrap">
                                 <div class="d-inline-flex align-items-center gap-1">
                                     <a href="{{ route('barang.edit', $item->barang_id) }}" class="btn btn-warning btn-sm btn-aksi shadow-sm" title="Edit" aria-label="Edit"><i class="fas fa-edit"></i></a>
@@ -508,7 +507,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="14" class="text-center text-muted py-3">Belum ada data barang persediaan</td>
+                            <td colspan="{{ $canManageBarang ? 14 : 13 }}" class="text-center text-muted py-3">Belum ada data barang persediaan</td>
                         </tr>
                         @endforelse
                     </tbody>

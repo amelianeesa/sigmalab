@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Personil;
+use App\Models\TemplateDokumen;
 use App\Models\KompetensiPersonil;
 use App\Models\KategoriPersonil;
 use Carbon\Carbon;
@@ -102,7 +103,17 @@ class SdmController extends Controller
         $kategoriOptions = KategoriPersonil::options();
         $roles = Auth::user()->bisaBuatAkun() ? Role::all() : collect();
 
+        $templateCv = null;
+        $riwayatTemplateCv = collect();
+        if (Auth::user()->bisaKelolaSdm()) {
+            $templateCv = TemplateDokumen::aktif('cv');
+            $templateCv?->load('pengunggah.personil');
+            $riwayatTemplateCv = TemplateDokumen::where('jenis', 'cv')->with('pengunggah.personil')->latest('id')->limit(5)->get();
+        }
+
         return view('sdm.index', compact(
+            'templateCv',
+            'riwayatTemplateCv',
             'personil',
             'selectedPersonil',
             'showInactive',
@@ -656,6 +667,98 @@ class SdmController extends Controller
 
         return redirect()->route('sdm.kompetensi.detail', $personil->personil_id)
             ->with('success', 'Dokumen sertifikasi berhasil diunggah.');
+    }
+
+    /** Unduh template CV yang aktif; kalau belum pernah diganti, pakai file bawaan. */
+    public function templateCv()
+    {
+        $template = TemplateDokumen::aktif('cv');
+        if ($template && Storage::disk('local')->exists($template->path)) {
+            return Storage::disk('local')->download($template->path, $template->nama_asli);
+        }
+
+        $bawaan = public_path('templates/Template_CV_PT SUCOFINDO.docx');
+        abort_unless(file_exists($bawaan), 404, 'Template CV belum tersedia.');
+
+        return response()->download($bawaan, 'Template_CV_PT SUCOFINDO.docx');
+    }
+
+    public function uploadTemplateCv(Request $request)
+    {
+        $this->pastikanBisaKelola();
+
+        $request->validate([
+            'template_cv' => 'required|file|mimes:docx,doc|max:5120',
+        ], [
+            'template_cv.required' => 'Pilih file template CV terlebih dahulu.',
+            'template_cv.mimes' => 'Template CV harus berformat .docx atau .doc.',
+            'template_cv.max' => 'Ukuran template CV maksimal 5 MB.',
+        ]);
+
+        $file = $request->file('template_cv');
+        $namaAsli = Str::limit(basename($file->getClientOriginalName()), 200, '');
+        $path = 'templates/cv/' . Str::uuid() . '.' . strtolower($file->getClientOriginalExtension());
+        Storage::disk('local')->putFileAs('templates/cv', $file, basename($path));
+
+        DB::transaction(function () use ($file, $namaAsli, $path) {
+            TemplateDokumen::where('jenis', 'cv')->update(['aktif' => false]);
+            $template = TemplateDokumen::create([
+                'jenis' => 'cv',
+                'nama_asli' => $namaAsli,
+                'path' => $path,
+                'ukuran' => (int) $file->getSize(),
+                'aktif' => true,
+                'diunggah_oleh' => Auth::id(),
+            ]);
+
+            activity()->performedOn($template)->causedBy(Auth::user())
+                ->log("Mengganti template CV menjadi {$namaAsli}");
+        });
+
+        return back()->with('success', 'Template CV berhasil diganti.');
+    }
+
+    /** Pakai kembali versi template lama dari riwayat. */
+    public function aktifkanTemplateCv($templateId)
+    {
+        $this->pastikanBisaKelola();
+
+        $template = TemplateDokumen::where('jenis', 'cv')->findOrFail($templateId);
+        abort_unless(Storage::disk('local')->exists($template->path), 404, 'File template tersebut sudah tidak ada di server.');
+
+        DB::transaction(function () use ($template) {
+            TemplateDokumen::where('jenis', 'cv')->update(['aktif' => false]);
+            $template->update(['aktif' => true]);
+
+            activity()->performedOn($template)->causedBy(Auth::user())
+                ->log("Memakai kembali template CV {$template->nama_asli}");
+        });
+
+        return back()->with('success', 'Template CV diganti ke versi yang dipilih.');
+    }
+
+    /** Hapus versi template lama dari riwayat. Versi yang sedang aktif tidak bisa dihapus. */
+    public function hapusTemplateCv($templateId)
+    {
+        $this->pastikanBisaKelola();
+
+        $template = TemplateDokumen::where('jenis', 'cv')->findOrFail($templateId);
+        abort_if($template->aktif, 422, 'Template yang sedang aktif tidak dapat dihapus. Ganti ke versi lain terlebih dahulu.');
+
+        $nama = $template->nama_asli;
+        $path = $template->path;
+
+        DB::transaction(function () use ($template, $nama) {
+            activity()->performedOn($template)->causedBy(Auth::user())
+                ->log("Menghapus template CV {$nama} dari riwayat");
+            $template->delete();
+        });
+
+        if (Storage::disk('local')->exists($path)) {
+            Storage::disk('local')->delete($path);
+        }
+
+        return back()->with('success', "Template {$nama} dihapus dari riwayat.");
     }
 
     public function uploadCv(Request $request, $id)

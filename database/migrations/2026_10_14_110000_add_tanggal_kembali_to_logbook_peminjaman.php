@@ -5,29 +5,36 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Memisahkan RENCANA kembali (diisi saat mengajukan) dari TANGGAL KEMBALI sebenarnya.
- * Data uji coba lama: isi tanggal_kembali dipindah menjadi rencana_kembali,
- * dan tanggal_kembali dikosongkan karena sebelumnya belum dibedakan.
- */
 return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('logbook_peminjaman', function (Blueprint $table) {
-            $table->date('rencana_kembali')->nullable()->after('tanggal');
-        });
+        if (!Schema::hasTable('logbook_peminjaman')) {
+            return;
+        }
 
-        DB::table('logbook_peminjaman')->whereNotNull('tanggal_kembali')->update([
-            'rencana_kembali' => DB::raw('tanggal_kembali'),
-            'tanggal_kembali' => null,
-        ]);
+        if (!Schema::hasColumn('logbook_peminjaman', 'rencana_kembali')) {
+            Schema::table('logbook_peminjaman', function (Blueprint $table) {
+                $table->date('rencana_kembali')->nullable()->after('tanggal');
+            });
+        }
+
+        if (Schema::hasColumn('logbook_peminjaman', 'tanggal_kembali')) {
+            DB::table('logbook_peminjaman')
+                ->whereNotNull('tanggal_kembali')
+                ->update([
+                    'rencana_kembali' => DB::raw('COALESCE(rencana_kembali, tanggal_kembali)'),
+                    'tanggal_kembali' => null,
+                ]);
+        }
     }
 
     public function down(): void
     {
-        Schema::table('logbook_peminjaman', function (Blueprint $table) {
-            $table->dropColumn('rencana_kembali');
-        });
+        if (Schema::hasTable('logbook_peminjaman') && Schema::hasColumn('logbook_peminjaman', 'rencana_kembali')) {
+            Schema::table('logbook_peminjaman', function (Blueprint $table) {
+                $table->dropColumn('rencana_kembali');
+            });
+        }
     }
 };

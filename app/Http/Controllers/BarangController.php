@@ -56,11 +56,15 @@ class BarangController extends Controller
 
     public function create()
     {
+        $this->pastikanBisaKelola();
+
         return view('barang.create');
     }
 
     public function store(\App\Http\Requests\BarangRequest $request)
     {
+        $this->pastikanBisaKelola();
+
         $request->validate([
             'nama_barang' => 'required|string|max:100',
             'satuan' => 'required|string|max:20',
@@ -106,12 +110,16 @@ class BarangController extends Controller
 
     public function edit($id)
     {
+        $this->pastikanBisaKelola();
+
         $barang = Barang::findOrFail($id);
         return view('barang.edit', compact('barang'));
     }
 
     public function update(\App\Http\Requests\BarangRequest $request, $id)
     {
+        $this->pastikanBisaKelola();
+
         $barang = Barang::findOrFail($id);
 
         $request->validate([
@@ -236,6 +244,8 @@ class BarangController extends Controller
 
     public function storePengeluaran(Request $request, $id)
     {
+        $this->pastikanBisaKelola();
+
         $request->validate([
             'jumlah_pengeluaran' => 'required|numeric|min:0.1',
         ]);
@@ -304,6 +314,8 @@ class BarangController extends Controller
 
     public function destroy($id)
     {
+        $this->pastikanBisaKelola();
+
         $barang = Barang::findOrFail($id);
         $saldoAkhir = ($barang->saldo_awal + $barang->penerimaan) - $barang->pengeluaran;
 
@@ -340,6 +352,15 @@ class BarangController extends Controller
         $pdf->setPaper('A4', 'portrait');
         
         return $pdf->stream('Laporan_Inventori_Bahan_' . $bulan . '_' . $tahun . '.pdf');
+    }
+
+    private function pastikanBisaKelola(): void
+    {
+        abort_unless(
+            in_array(Auth::user()->role->nama_role ?? '', ['Admin Aplikasi', 'Koordinator Laboratorium', 'Analis Lab', 'GA'], true),
+            403,
+            'Anda hanya memiliki akses untuk melihat data.'
+        );
     }
 
     private function bisaIsiHarga(): bool

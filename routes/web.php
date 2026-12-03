@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\SdmController;
 use App\Http\Controllers\AlatController;
 use App\Http\Controllers\BarangController;
+use App\Http\Controllers\HistoricalBahanAcuanController;
 use App\Http\Controllers\ParameterUjiController;
 use App\Http\Controllers\KegiatanController;
 use App\Http\Controllers\HasilUjiController;
@@ -73,11 +74,11 @@ Route::middleware(['auth', 'force.password.change', 'workspace.resolve', 'pegawa
         Route::patch('{evaluasi}/arsipkan', [EvaluasiKalibrasiController::class, 'arsipkan'])->name('arsipkan');
         Route::patch('{evaluasi}/tampilkan', [EvaluasiKalibrasiController::class, 'tampilkan'])->name('tampilkan');
     });
-    
+
     Route::resource('evaluasi-kalibrasi', EvaluasiKalibrasiController::class)->parameters([
         'evaluasi-kalibrasi' => 'evaluasi'
     ]);
-    
+
     Route::get('/profil', [ProfilController::class, 'index'])->name('profil.index');
     Route::put('/profil/password', [ProfilController::class, 'updatePassword'])->name('profil.password.update');
 
@@ -93,6 +94,11 @@ Route::middleware(['auth', 'force.password.change', 'workspace.resolve', 'pegawa
 
         Route::get('/competency-matrix', [SdmController::class, 'competencyMatrix'])->name('competency-matrix');
         Route::get('/competency-matrix/pdf', [SdmController::class, 'competencyMatrixPdf'])->name('competency-matrix.pdf');
+
+        Route::get('/template-cv', [SdmController::class, 'templateCv'])->name('template-cv');
+        Route::post('/template-cv', [SdmController::class, 'uploadTemplateCv'])->name('template-cv.upload');
+        Route::post('/template-cv/{templateId}/aktifkan', [SdmController::class, 'aktifkanTemplateCv'])->name('template-cv.aktifkan');
+        Route::delete('/template-cv/{templateId}', [SdmController::class, 'hapusTemplateCv'])->name('template-cv.hapus');
 
         Route::get('/{id}/edit', [SdmController::class, 'edit'])->name('edit');
         Route::put('/{id}', [SdmController::class, 'update'])->name('update');
@@ -138,7 +144,7 @@ Route::middleware(['auth', 'force.password.change', 'workspace.resolve', 'pegawa
     Route::post('/barang/{id}/pengeluaran', [BarangController::class, 'storePengeluaran'])->name('barang.pengeluaran');
 
     Route::get('/pengadaan/export-pdf', [PengadaanController::class, 'exportPdf'])->name('pengadaan.exportPdf');
-    
+
     Route::get('/pengadaan/arsip', [PengadaanController::class, 'indexArsip'])->name('pengadaan.arsip');
     Route::post('/pengadaan/arsip-semua-selesai', [PengadaanController::class, 'arsipSemuaSelesai'])->name('pengadaan.arsipSemuaSelesai');
     Route::post('/pengadaan/{id}/arsip', [PengadaanController::class, 'arsipPerBaris'])->name('pengadaan.arsipPerBaris');
@@ -260,22 +266,21 @@ Route::middleware(['auth', 'force.password.change', 'workspace.resolve', 'pegawa
 
     Route::middleware('workspace:LAB')->group(function () {
 
-    // Kegiatan & Hasil Uji
-    Route::resource('kegiatan', KegiatanController::class);
-    Route::post('/kegiatan/{id}/unlock', [KegiatanController::class, 'unlock'])->name('kegiatan.unlock');
+        // Kegiatan & Hasil Uji
+        Route::resource('kegiatan', KegiatanController::class);
+        Route::post('/kegiatan/{id}/unlock', [KegiatanController::class, 'unlock'])->name('kegiatan.unlock');
 
-    Route::resource('hasil-uji', HasilUjiController::class);
-    Route::post('/hasil-uji/{id}/retest', [HasilUjiController::class, 'retest'])->name('hasil-uji.retest');
-    Route::post('/hasil-uji/{id}/override', [HasilUjiController::class, 'overrideWestgard'])->name('hasil-uji.override');
-    Route::post('/hasil-uji/{id}/override-evaluasi', [HasilUjiController::class, 'overrideEvaluasi'])->name('hasil-uji.override-evaluasi');
+        Route::resource('hasil-uji', HasilUjiController::class);
+        Route::post('/hasil-uji/{id}/retest', [HasilUjiController::class, 'retest'])->name('hasil-uji.retest');
+        Route::post('/hasil-uji/{id}/override', [HasilUjiController::class, 'overrideWestgard'])->name('hasil-uji.override');
+        Route::post('/hasil-uji/{id}/override-evaluasi', [HasilUjiController::class, 'overrideEvaluasi'])->name('hasil-uji.override-evaluasi');
 
-    Route::resource('tindak-lanjut', RiwayatTindakLanjutController::class)->except(['destroy']);
-    Route::post('/tindak-lanjut/{id}/komentar', [RiwayatTindakLanjutController::class, 'storeKomentar'])->name('tindak-lanjut.komentar.store');
+        Route::resource('tindak-lanjut', RiwayatTindakLanjutController::class)->except(['destroy']);
+        Route::post('/tindak-lanjut/{id}/komentar', [RiwayatTindakLanjutController::class, 'storeKomentar'])->name('tindak-lanjut.komentar.store');
 
-    // Reporting
-    Route::get('reporting', [ReportingController::class, 'index'])->name('reporting.index');
-    Route::get('reporting/pdf', [ReportingController::class, 'exportPdf'])->name('reporting.pdf');
-
+        // Reporting
+        Route::get('reporting', [ReportingController::class, 'index'])->name('reporting.index');
+        Route::get('reporting/pdf', [ReportingController::class, 'exportPdf'])->name('reporting.pdf');
     }); // end workspace:LAB (kegiatan, hasil uji, tindak lanjut, reporting)
 
     // Audit Log & Arsip
@@ -381,6 +386,27 @@ Route::middleware(['auth', 'force.password.change', 'workspace.resolve', 'pegawa
         Route::post('/catatan/{id}/batal', [$c, 'batal'])->name('batal');
         Route::post('/catatan/{id}/hapus', [$c, 'hapus'])->name('hapus');
         Route::post('/catatan/{id}/kembali', [$c, 'kembali'])->name('kembali');
+        Route::post('/catatan/{id}/verifikasi', [$c, 'verifikasi'])->name('verifikasi');
+    });
+
+    // Historical Penggunaan Bahan Acuan
+    Route::prefix('historical-bahan-acuan')->name('bahan-acuan.')->controller(HistoricalBahanAcuanController::class)->group(function () {
+        Route::get('/', 'index')->name('index')->withoutMiddleware('pegawai.terbatas');
+        Route::post('/', 'store')->name('store');
+
+        Route::get('/{id}/cetak/pdf', 'cetakPdf')->name('cetak.pdf')->withoutMiddleware('pegawai.terbatas');
+
+        Route::get('/{id}', 'show')->name('show')->withoutMiddleware('pegawai.terbatas');
+        Route::put('/{id}', 'update')->name('update');
+        Route::delete('/{id}', 'destroy')->name('destroy');
+
+        Route::post('/{id}/pemeriksaan', 'storePemeriksaan')->name('pemeriksaan.store');
+        Route::put('/{id}/pemeriksaan/{rowId}', 'updatePemeriksaan')->name('pemeriksaan.update');
+        Route::delete('/{id}/pemeriksaan/{rowId}', 'destroyPemeriksaan')->name('pemeriksaan.destroy');
+
+        Route::post('/{id}/penggunaan', 'storePenggunaan')->name('penggunaan.store');
+        Route::put('/{id}/penggunaan/{rowId}', 'updatePenggunaan')->name('penggunaan.update');
+        Route::delete('/{id}/penggunaan/{rowId}', 'destroyPenggunaan')->name('penggunaan.destroy');
     });
 
 });
