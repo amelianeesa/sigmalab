@@ -906,7 +906,7 @@
                     <h6 class="fw-bold mb-3"><i class="fas fa-chart-area me-2" style="color: var(--sl-primary);"></i>Control Chart CRM</h6>
 
                     <div class="row g-2 mb-3 align-items-end">
-                        <div class="col-12 col-md-4">
+                        <div class="col-12 col-md-3">
                             <label class="form-label text-muted fw-semibold mb-1" style="font-size: 0.72rem;">Pilih Botol CRM</label>
                             <select id="chartFilterBotol" class="form-select form-select-sm select2-qc">
                                 <option value="">-- Pilih Botol --</option>
@@ -915,14 +915,22 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div class="col-12 col-md-4">
+                        <div class="col-12 col-md-3">
                             <label class="form-label text-muted fw-semibold mb-1" style="font-size: 0.72rem;">Pilih Parameter Uji</label>
                             <select id="chartFilterParam" class="form-select form-select-sm select2-qc" disabled>
                                 <option value="">-- Pilih Botol dulu --</option>
                             </select>
                         </div>
-                        <div class="col-12 col-md-4 d-grid d-md-block">
-                            <button id="btnLoadChart" class="btn btn-corporate-blue btn-sm shadow-sm fw-semibold px-3" style="font-size: 0.8rem;" disabled>
+                        <div class="col-6 col-md-2">
+                            <label class="form-label text-muted fw-semibold mb-1" style="font-size: 0.72rem;">Tanggal Mulai</label>
+                            <input type="date" id="chartStartDate" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <label class="form-label text-muted fw-semibold mb-1" style="font-size: 0.72rem;">Tanggal Sampai</label>
+                            <input type="date" id="chartEndDate" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-12 col-md-2 d-grid d-md-block">
+                            <button id="btnLoadChart" class="btn btn-corporate-blue btn-sm shadow-sm fw-semibold px-3 w-100" style="font-size: 0.8rem;" disabled>
                                 <i class="fas fa-sync-alt me-1"></i> Tampilkan Chart
                             </button>
                         </div>
@@ -1253,6 +1261,8 @@ window.addEventListener('pageshow', function(event) {
     document.getElementById('btnLoadChart').addEventListener('click', function () {
         const katalogId = $('#chartFilterBotol').val();
         const paramId   = $('#chartFilterParam').val();
+        const startDate = document.getElementById('chartStartDate').value;
+        const endDate   = document.getElementById('chartEndDate').value;
         if (!katalogId || !paramId) return;
 
         const btn = this;
@@ -1264,7 +1274,14 @@ window.addEventListener('pageshow', function(event) {
             btn.disabled = false;
         };
 
-        fetch('{{ route("qc-crm.chart.data") }}?crm_katalog_id=' + katalogId + '&parameter_uji_id=' + paramId)
+        const params = new URLSearchParams({
+            crm_katalog_id: katalogId,
+            parameter_uji_id: paramId
+        });
+        if (startDate) params.append('start_date', startDate);
+        if (endDate) params.append('end_date', endDate);
+
+        fetch('{{ route("qc-crm.chart.data") }}?' + params.toString())
             .then(r => r.json())
             .then(result => {
                 resetBtn();
@@ -1282,6 +1299,13 @@ window.addEventListener('pageshow', function(event) {
                 renderChart(result);
             })
             .catch(resetBtn);
+    });
+
+    document.getElementById('chartStartDate').addEventListener('change', function () {
+        document.getElementById('chartEndDate').min = this.value || '';
+    });
+    document.getElementById('chartEndDate').addEventListener('change', function () {
+        document.getElementById('chartStartDate').max = this.value || '';
     });
 
     function renderChart(result) {

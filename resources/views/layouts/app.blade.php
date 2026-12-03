@@ -464,11 +464,11 @@
                                     <span style="font-size: 14px; line-height: 1;" class="me-2">•</span>Kelola User
                                 </a>
                             </li>
-                            <li class="nav-item">
+                            <!-- <li class="nav-item">
                                 <a class="nav-link py-1 {{ $hakAksesMenuActive ? 'text-primary fw-bold' : 'text-muted' }}" href="{{ route('hak-akses.index') }}">
                                     <span style="font-size: 14px; line-height: 1;" class="me-2">•</span>Manajemen Hak Akses
                                 </a>
-                            </li>
+                            </li> -->
                         </ul>
                     </div>
                 </li>

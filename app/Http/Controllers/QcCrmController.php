@@ -462,10 +462,12 @@ class QcCrmController extends Controller
             return response()->json([]);
         }
 
-        $logs = QcCrm::with('analis') 
+        $logs = QcCrm::with('analis')
                       ->where('crm_katalog_id', $katalogId)
                       ->where('parameter_uji_id', $paramId)
                       ->whereIn('status_evaluasi', ['inlier', 'outlier'])
+                      ->when($request->filled('start_date'), fn($q) => $q->whereDate('tanggal_uji', '>=', $request->start_date))
+                      ->when($request->filled('end_date'), fn($q) => $q->whereDate('tanggal_uji', '<=', $request->end_date))
                       ->orderBy('tanggal_uji', 'asc')
                       ->orderBy('created_at', 'asc')
                       ->get();
