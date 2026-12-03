@@ -5,6 +5,7 @@
 @include('qc-crm._qc-compact')
 
 @php
+    $isLabOperator = in_array(Auth::user()->role->nama_role ?? '', ['Koordinator Laboratorium', 'Analis Lab']);
     $batasHariExpired = 90;
 
     $expState = [];
@@ -301,14 +302,16 @@
             <i class="fas fa-certificate me-2" style="color: var(--sl-primary);"></i>QC CRM Dashboard
         </h5>
 
-        <div class="d-grid d-md-flex gap-2">
-            <a href="{{ route('crm-katalog.create') }}" class="btn btn-outline-corporate btn-sm shadow-sm fw-semibold px-3 py-1.5" style="font-size: 0.8rem;">
-                <i class="fas fa-plus me-1"></i> Botol CRM Baru
-            </a>
-            <a href="{{ route('qc-crm.create') }}" class="btn btn-corporate-blue btn-sm shadow-sm fw-semibold px-3 py-1.5" style="font-size: 0.8rem;">
-                <i class="fas fa-play me-1"></i> Mulai Pengujian CRM
-            </a>
-        </div>
+        @if($isLabOperator)
+            <div class="d-grid d-md-flex gap-2">
+                <a href="{{ route('crm-katalog.create') }}" class="btn btn-outline-corporate btn-sm shadow-sm fw-semibold px-3 py-1.5" style="font-size: 0.8rem;">
+                    <i class="fas fa-plus me-1"></i> Botol CRM Baru
+                </a>
+                <a href="{{ route('qc-crm.create') }}" class="btn btn-corporate-blue btn-sm shadow-sm fw-semibold px-3 py-1.5" style="font-size: 0.8rem;">
+                    <i class="fas fa-play me-1"></i> Mulai Pengujian CRM
+                </a>
+            </div>
+        @endif
     </div>
 
     <ul class="nav nav-tabs qc-tabs mb-3 mt-3" id="qcCrmTabs" role="tablist">
@@ -409,15 +412,18 @@
                     </div>
 
                     <div class="d-flex justify-content-end gap-2 mb-2">
-                        <form action="{{ route('crm-katalog.archive') }}" method="POST" id="formArchiveKatalog" class="d-inline">
-                            @csrf
-                            <input type="hidden" name="unarchive" value="{{ !empty($isArsip) ? '1' : '0' }}">
-                            <div id="archive-inputs-katalog"></div>
-                            <button type="submit" id="btnArchiveKatalog" class="btn btn-sm {{ !empty($isArsip) ? 'btn-success' : 'btn-warning text-dark' }} d-none">
-                                <i class="fas {{ !empty($isArsip) ? 'fa-box-open' : 'fa-archive' }} me-1"></i>
-                                {{ !empty($isArsip) ? 'Keluarkan dari Arsip' : 'Arsipkan Terpilih' }}
-                            </button>
-                        </form>
+                        @if($isLabOperator)
+                            <form action="{{ route('crm-katalog.archive') }}" method="POST" id="formArchiveKatalog" class="d-inline">
+                                @csrf
+                                <input type="hidden" name="unarchive" value="{{ !empty($isArsip) ? '1' : '0' }}">
+                                <div id="archive-inputs-katalog"></div>
+                                <button type="submit" id="btnArchiveKatalog" class="btn btn-sm {{ !empty($isArsip) ? 'btn-success' : 'btn-warning text-dark' }} d-none">
+                                    <i class="fas {{ !empty($isArsip) ? 'fa-box-open' : 'fa-archive' }} me-1"></i>
+                                    {{ !empty($isArsip) ? 'Keluarkan dari Arsip' : 'Arsipkan Terpilih' }}
+                                </button>
+                            </form>
+                        @endif
+
                         @if(!empty($isArsip))
                             <a href="{{ route('qc-crm.index') }}" class="btn btn-sm btn-primary"><i class="fas fa-arrow-left me-1"></i> Data Aktif</a>
                         @else
@@ -429,7 +435,9 @@
                         <table class="table table-bordered table-striped table-hover align-middle mb-0 table-qc table-stack" id="tableKatalog">
                             <thead>
                                 <tr>
-                                    <th class="text-center" style="width: 35px;"><input type="checkbox" class="form-check-input" id="checkAllKatalog"></th>
+                                    @if($isLabOperator)
+                                        <th class="text-center" style="width: 35px;"><input type="checkbox" class="form-check-input" id="checkAllKatalog"></th>
+                                    @endif
                                     <th>Nomor Lot / Botol</th>
                                     <th>Nama Produk</th>
                                     <th class="col-sertifikat">Sertifikat</th>
@@ -449,7 +457,9 @@
                                     data-search="{{ strtolower($r->nomor_lot . ' ' . $r->nama_produk . ' ' . $r->nomor_sertifikat) }}"
                                     data-status="{{ $r->status }}"
                                     data-expiry="{{ $state }}">
-                                    <td class="text-center"><input type="checkbox" class="form-check-input chk-katalog" value="{{ $r->id }}"></td>
+                                    @if($isLabOperator)
+                                        <td class="text-center"><input type="checkbox" class="form-check-input chk-katalog" value="{{ $r->id }}"></td>
+                                    @endif
                                     <td data-label="Nomor Lot"><span class="badge bg-primary">{{ $r->nomor_lot }}</span></td>
                                     <td data-label="Nama Produk" class="fw-bold">{{ $r->nama_produk }}</td>
                                     <td data-label="Sertifikat" class="col-sertifikat text-center">
@@ -489,49 +499,51 @@
                                             <a href="{{ route('crm-katalog.show', $r->id) }}" class="btn btn-corporate-blue btn-sm qc-action-btn shadow-sm" title="Detail Botol & Input Parameter" aria-label="Detail Botol">
                                                 <i class="fas fa-eye"></i>
                                             </a>
-
-                                            @if($r->status === 'menunggu_verifikasi')
-                                                <a href="{{ route('crm-katalog.verifikasi-administratif.form', $r->id) }}" class="btn btn-warning btn-sm shadow-sm" style="font-size: 0.72rem;" title="Lakukan Verifikasi Administratif">
-                                                    <i class="fas fa-clipboard-check"></i> Verif. Admin
-                                                </a>
-                                            @elseif($r->status === 'menunggu_verifikasi_teknis')
-                                                @php
-                                                    $hasDraft = $r->verifikasiTeknis->where('status_evaluasi', 'draft')->isNotEmpty();
-                                                    $outlierUninvestigated = $r->verifikasiTeknis->where('status_evaluasi', 'outlier')->where('status_investigasi', 'menunggu_investigasi')->first();
-                                                    $hasOutlier = $r->verifikasiTeknis->where('status_evaluasi', 'outlier')->isNotEmpty();
-                                                @endphp
-
-                                                @if($outlierUninvestigated)
-                                                    <a href="{{ route('crm-katalog.verifikasi-teknis.investigasi', [$r->id, $outlierUninvestigated->id]) }}"
-                                                       class="btn btn-sm btn-danger pulse-button mb-1 shadow-sm"
-                                                       style="font-size: 0.72rem;"
-                                                       title="Wajib Mengisi Laporan Investigasi (CAPA) Terlebih Dahulu">
-                                                        <i class="fas fa-exclamation-triangle"></i> Investigasi (CAPA)
+                                            
+                                            @if($isLabOperator)
+                                                @if($r->status === 'menunggu_verifikasi')
+                                                    <a href="{{ route('crm-katalog.verifikasi-administratif.form', $r->id) }}" class="btn btn-warning btn-sm shadow-sm" style="font-size: 0.72rem;" title="Lakukan Verifikasi Administratif">
+                                                        <i class="fas fa-clipboard-check"></i> Verif. Admin
                                                     </a>
-                                                @else
-                                                    <a href="{{ route('crm-katalog.verifikasi-teknis.form', $r->id) }}"
-                                                       class="btn btn-sm shadow-sm {{ $hasOutlier ? 'btn-danger' : ($hasDraft ? 'btn-warning' : 'btn-corporate-blue pulse-button') }} mb-1"
-                                                       style="font-size: 0.72rem;"
-                                                       title="{{ $hasOutlier ? 'Lakukan Uji Ulang (Retest)' : ($hasDraft ? 'Lanjutkan Draft Verifikasi' : 'Lakukan Verifikasi Teknis') }}">
-                                                        <i class="fas {{ $hasOutlier ? 'fa-redo' : ($hasDraft ? 'fa-edit' : 'fa-flask') }}"></i>
-                                                        {{ $hasOutlier ? 'Uji Ulang (Retest)' : ($hasDraft ? 'Lanjut Draft' : 'Mulai Uji Verifikasi') }}
-                                                    </a>
-                                                @endif
+                                                @elseif($r->status === 'menunggu_verifikasi_teknis')
+                                                    @php
+                                                        $hasDraft = $r->verifikasiTeknis->where('status_evaluasi', 'draft')->isNotEmpty();
+                                                        $outlierUninvestigated = $r->verifikasiTeknis->where('status_evaluasi', 'outlier')->where('status_investigasi', 'menunggu_investigasi')->first();
+                                                        $hasOutlier = $r->verifikasiTeknis->where('status_evaluasi', 'outlier')->isNotEmpty();
+                                                    @endphp
 
-                                                @elseif($r->verifikasiTeknis->isNotEmpty())
-                                                @php
-                                                    $hasCompletedCapa = $r->verifikasiTeknis
-                                                        ->where('status_evaluasi', 'outlier')
-                                                        ->where('status_investigasi', 'selesai_investigasi')
-                                                        ->isNotEmpty();
-                                                @endphp
-                                                @if(!$hasCompletedCapa)
-                                                    <a href="{{ route('crm-katalog.verifikasi-teknis.form', $r->id) }}"
-                                                       class="btn btn-sm btn-warning text-dark shadow-sm mb-1"
-                                                       style="font-size: 0.72rem;"
-                                                       title="Edit Hasil Verifikasi Teknis">
-                                                        <i class="fas fa-edit"></i> Edit Verif. Teknis
-                                                    </a>
+                                                    @if($outlierUninvestigated)
+                                                        <a href="{{ route('crm-katalog.verifikasi-teknis.investigasi', [$r->id, $outlierUninvestigated->id]) }}"
+                                                        class="btn btn-sm btn-danger pulse-button mb-1 shadow-sm"
+                                                        style="font-size: 0.72rem;"
+                                                        title="Wajib Mengisi Laporan Investigasi (CAPA) Terlebih Dahulu">
+                                                            <i class="fas fa-exclamation-triangle"></i> Investigasi (CAPA)
+                                                        </a>
+                                                    @else
+                                                        <a href="{{ route('crm-katalog.verifikasi-teknis.form', $r->id) }}"
+                                                        class="btn btn-sm shadow-sm {{ $hasOutlier ? 'btn-danger' : ($hasDraft ? 'btn-warning' : 'btn-corporate-blue pulse-button') }} mb-1"
+                                                        style="font-size: 0.72rem;"
+                                                        title="{{ $hasOutlier ? 'Lakukan Uji Ulang (Retest)' : ($hasDraft ? 'Lanjutkan Draft Verifikasi' : 'Lakukan Verifikasi Teknis') }}">
+                                                            <i class="fas {{ $hasOutlier ? 'fa-redo' : ($hasDraft ? 'fa-edit' : 'fa-flask') }}"></i>
+                                                            {{ $hasOutlier ? 'Uji Ulang (Retest)' : ($hasDraft ? 'Lanjut Draft' : 'Mulai Uji Verifikasi') }}
+                                                        </a>
+                                                    @endif
+
+                                                    @elseif($r->verifikasiTeknis->isNotEmpty())
+                                                    @php
+                                                        $hasCompletedCapa = $r->verifikasiTeknis
+                                                            ->where('status_evaluasi', 'outlier')
+                                                            ->where('status_investigasi', 'selesai_investigasi')
+                                                            ->isNotEmpty();
+                                                    @endphp
+                                                    @if(!$hasCompletedCapa)
+                                                        <a href="{{ route('crm-katalog.verifikasi-teknis.form', $r->id) }}"
+                                                        class="btn btn-sm btn-warning text-dark shadow-sm mb-1"
+                                                        style="font-size: 0.72rem;"
+                                                        title="Edit Hasil Verifikasi Teknis">
+                                                            <i class="fas fa-edit"></i> Edit Verif. Teknis
+                                                        </a>
+                                                    @endif
                                                 @endif
                                             @endif
                                         </div>
@@ -803,15 +815,18 @@
                     </div>
 
                 <div class="d-flex justify-content-end gap-2 mb-2">
-                    <form action="{{ route('qc-crm.archive') }}" method="POST" id="formArchiveHarianCrm" class="d-inline">
-                        @csrf
-                        <input type="hidden" name="unarchive" value="{{ !empty($isArsip) ? '1' : '0' }}">
-                        <div id="archive-inputs-hariancrm"></div>
-                        <button type="submit" id="btnArchiveHarianCrm" class="btn btn-sm {{ !empty($isArsip) ? 'btn-success' : 'btn-warning text-dark' }} d-none">
-                            <i class="fas {{ !empty($isArsip) ? 'fa-box-open' : 'fa-archive' }} me-1"></i>
-                            {{ !empty($isArsip) ? 'Keluarkan dari Arsip' : 'Arsipkan Terpilih' }}
-                        </button>
-                    </form>
+                    @if($isLabOperator)
+                        <form action="{{ route('qc-crm.archive') }}" method="POST" id="formArchiveHarianCrm" class="d-inline">
+                            @csrf
+                            <input type="hidden" name="unarchive" value="{{ !empty($isArsip) ? '1' : '0' }}">
+                            <div id="archive-inputs-hariancrm"></div>
+                            <button type="submit" id="btnArchiveHarianCrm" class="btn btn-sm {{ !empty($isArsip) ? 'btn-success' : 'btn-warning text-dark' }} d-none">
+                                <i class="fas {{ !empty($isArsip) ? 'fa-box-open' : 'fa-archive' }} me-1"></i>
+                                {{ !empty($isArsip) ? 'Keluarkan dari Arsip' : 'Arsipkan Terpilih' }}
+                            </button>
+                        </form>
+                    @endif
+
                     @if(!empty($isArsip))
                         <a href="{{ route('qc-crm.index', ['tab' => 'harian']) }}" class="btn btn-sm btn-primary"><i class="fas fa-arrow-left me-1"></i> Data Aktif</a>
                     @else
@@ -823,7 +838,9 @@
                         <table class="table table-bordered table-striped table-hover align-middle mb-0 table-qc table-stack" id="tableHarianCRM">
                             <thead>
                                 <tr>
-                                    <th class="text-center" style="width: 35px;"><input type="checkbox" class="form-check-input" id="checkAllHarianCrm"></th>
+                                    @if($isLabOperator)
+                                        <th class="text-center" style="width: 35px;"><input type="checkbox" class="form-check-input" id="checkAllHarianCrm"></th>
+                                    @endif
                                     <th>Tanggal Uji</th>
                                     <th>No. Lembar Kerja</th>
                                     <th>Botol CRM (Lot)</th>
@@ -837,7 +854,9 @@
                             <tbody>
                                 @foreach($kegiatanList as $log)
                                 <tr>
-                                    <td class="text-center"><input type="checkbox" class="form-check-input chk-hariancrm" value="{{ $log->id }}"></td>
+                                    @if($isLabOperator)
+                                        <td class="text-center"><input type="checkbox" class="form-check-input chk-hariancrm" value="{{ $log->id }}"></td>
+                                    @endif
                                     <td data-label="Tanggal Uji"
                                         data-order="{{ $log->tanggal_uji->format('Y-m-d') }}"
                                         data-periode="{{ $log->tanggal_uji->format('Y-m') }}">{{ $log->tanggal_uji->format('d-m-Y') }}</td>
@@ -854,43 +873,43 @@
                                     <td data-label="True Value ± U" class="text-muted">{{ number_format($log->cert_value, 2) }} &plusmn; {{ number_format($log->cert_u, 4) }}</td>
                                     <td data-label="Nilai Uji" class="fw-bold">{{ number_format($log->nilai_akhir, 2) }}</td>
                                     <td data-label="Analis">{{ $log->analis->nama ?? 'Unknown' }}</td>
-                                    <td data-label="Status">
-                                        @if($log->status_evaluasi === 'inlier')
-                                            <span class="badge bg-success"><i class="fas fa-check-circle"></i> Inlier</span>
-                                        @elseif($log->status_evaluasi === 'outlier')
-                                            @if($log->status_investigasi === 'menunggu_investigasi')
-                                                <a href="{{ route('qc-crm.investigasi', $log->id) }}" class="btn btn-sm btn-danger pulse-button shadow-sm fw-bold" title="Wajib Mengisi Laporan Investigasi">
-                                                    <i class="fas fa-exclamation-triangle me-1"></i> Investigasi (CAPA)
+                                        <td data-label="Status">
+                                            @if($log->status_evaluasi === 'inlier')
+                                                <span class="badge bg-success"><i class="fas fa-check-circle"></i> Inlier</span>
+                                            @elseif($log->status_evaluasi === 'outlier')
+                                                @if($log->status_investigasi === 'menunggu_investigasi')
+                                                    <a href="{{ route('qc-crm.investigasi', $log->id) }}" class="btn btn-sm btn-danger pulse-button shadow-sm fw-bold" title="Wajib Mengisi Laporan Investigasi">
+                                                        <i class="fas fa-exclamation-triangle me-1"></i> Investigasi (CAPA)
+                                                    </a>
+                                                @else
+                                                    <span class="badge bg-danger"><i class="fas fa-times-circle"></i> Outlier</span>
+                                                    <button type="button" class="btn btn-sm btn-outline-success ms-1 py-0 px-2 fw-bold shadow-sm btn-view-capa-crm"
+                                                        data-tanggal="{{ \Carbon\Carbon::parse($log->tanggal_uji)->format('d M Y') }}"
+                                                        data-lot="{{ $log->crmKatalog->nomor_lot ?? '-' }}"
+                                                        data-produk="{{ $log->crmKatalog->nama_produk ?? '-' }}"
+                                                        data-parameter="{{ strtoupper($log->parameterUji->nama_parameter ?? '-') }}"
+                                                        data-analis="{{ $log->analis->nama ?? '-' }}"
+                                                        data-cert="{{ number_format($log->cert_value, 2) }} &plusmn; {{ number_format($log->cert_u, 4) }}"
+                                                        data-akhir="{{ number_format($log->nilai_akhir, 2) }}"
+                                                        data-akar="{{ $log->akar_masalah ?? '-' }}"
+                                                        data-temuan="{{ $log->catatan_investigasi ?? '-' }}"
+                                                        data-perbaikan="{{ $log->tindakan_perbaikan ?? '-' }}"
+                                                        data-pdf-url="{{ route('qc-crm.investigasi.pdf', $log->id) }}"
+                                                        title="Lihat Laporan CAPA">
+                                                        <i class="fas fa-file-alt me-1"></i> Baca CAPA
+                                                    </button>
+                                                @endif
+                                            @elseif($log->status_evaluasi === 'draft')
+                                                <a href="{{ route('qc-crm.create', ['resume' => 1, 'crm_id' => $log->crm_katalog_id]) }}" class="btn btn-sm btn-warning fw-bold shadow-sm" style="font-size: 0.72rem;">
+                                                    <i class="fas fa-edit me-1"></i> Lanjutkan Draft
                                                 </a>
-                                            @else
-                                                <span class="badge bg-danger"><i class="fas fa-times-circle"></i> Outlier</span>
-                                                <button type="button" class="btn btn-sm btn-outline-success ms-1 py-0 px-2 fw-bold shadow-sm btn-view-capa-crm"
-                                                    data-tanggal="{{ \Carbon\Carbon::parse($log->tanggal_uji)->format('d M Y') }}"
-                                                    data-lot="{{ $log->crmKatalog->nomor_lot ?? '-' }}"
-                                                    data-produk="{{ $log->crmKatalog->nama_produk ?? '-' }}"
-                                                    data-parameter="{{ strtoupper($log->parameterUji->nama_parameter ?? '-') }}"
-                                                    data-analis="{{ $log->analis->nama ?? '-' }}"
-                                                    data-cert="{{ number_format($log->cert_value, 2) }} &plusmn; {{ number_format($log->cert_u, 4) }}"
-                                                    data-akhir="{{ number_format($log->nilai_akhir, 2) }}"
-                                                    data-akar="{{ $log->akar_masalah ?? '-' }}"
-                                                    data-temuan="{{ $log->catatan_investigasi ?? '-' }}"
-                                                    data-perbaikan="{{ $log->tindakan_perbaikan ?? '-' }}"
-                                                    data-pdf-url="{{ route('qc-crm.investigasi.pdf', $log->id) }}"
-                                                    title="Lihat Laporan CAPA">
-                                                    <i class="fas fa-file-alt me-1"></i> Baca CAPA
-                                                </button>
                                             @endif
-                                        @elseif($log->status_evaluasi === 'draft')
-                                            <a href="{{ route('qc-crm.create', ['resume' => 1, 'crm_id' => $log->crm_katalog_id]) }}" class="btn btn-sm btn-warning fw-bold shadow-sm" style="font-size: 0.72rem;">
-                                                <i class="fas fa-edit me-1"></i> Lanjutkan Draft
-                                            </a>
-                                        @endif
-                                        @if($log->status_evaluasi !== 'draft' && !($log->status_evaluasi === 'outlier' && $log->status_investigasi === 'selesai_investigasi'))
-                                            <a href="{{ route('qc-crm.edit', $log->id) }}" class="btn btn-sm btn-warning text-dark ms-1 py-0 px-2 shadow-sm" title="Edit Data">
-                                                <i class="fas fa-edit"></i>
-                                            </a>
-                                        @endif
-                                    </td>
+                                            @if($log->status_evaluasi !== 'draft' && !($log->status_evaluasi === 'outlier' && $log->status_investigasi === 'selesai_investigasi'))
+                                                <a href="{{ route('qc-crm.edit', $log->id) }}" class="btn btn-sm btn-warning text-dark ms-1 py-0 px-2 shadow-sm" title="Edit Data">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                            @endif
+                                        </td>
                                 </tr>
                                 @endforeach
                             </tbody>

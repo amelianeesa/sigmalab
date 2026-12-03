@@ -554,7 +554,18 @@
                 </li>
                 @endif
 
-                @if($isLabWs && Auth::check() && (Auth::user()->hasModulAccess('parameter_uji') || Auth::user()->hasModulAccess('proses_hasil') || Auth::user()->hasModulAccess('tindak_lanjut') || Auth::user()->hasModulAccess('reporting')))
+                @php
+                    $userRole = Auth::user()->role->nama_role ?? '';
+                    $canSeeVerifikasiMutu = in_array($userRole, [
+                        'Koordinator Laboratorium',
+                        'Analis Lab',
+                        'Kabid Inspeksi dan Solusi Perdagangan',
+                        'Kabid Dukungan Bisnis',
+                        'Admin Aplikasi',
+                    ]);
+                @endphp
+
+                @if($isLabWs && Auth::check() && $canSeeVerifikasiMutu && (Auth::user()->hasModulAccess('parameter_uji') || Auth::user()->hasModulAccess('proses_hasil') || Auth::user()->hasModulAccess('tindak_lanjut') || Auth::user()->hasModulAccess('reporting')))
 
                 @php
                     $qcIndexPath = trim((string) parse_url(route('kegiatan.index'), PHP_URL_PATH), '/');

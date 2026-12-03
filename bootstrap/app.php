@@ -17,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'workspace.resolve' => \App\Http\Middleware\ResolveWorkspace::class,
             'workspace' => \App\Http\Middleware\EnsureWorkspace::class,
             'pegawai.terbatas' => \App\Http\Middleware\EnsurePegawaiTerbatas::class,
+            'role' => \App\Http\Middleware\CheckRole::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
