@@ -9,6 +9,9 @@
     .pj-status.dipinjam { background: #fff4d6; color: #8a6100; border: 1px solid #f3dd9a; }
     .pj-status.perbaikan { background: #fff4d6; color: #8a6100; border: 1px solid #f3dd9a; }
     .pj-status.rusak { background: #fdeaea; color: #b02a2a; border: 1px solid #f3bcbc; }
+    .pj-status.kal-layak { background: #e6f4ea; color: #1e7a3c; border: 1px solid #b7e0c3; }
+    .pj-status.kal-tidak { background: #fdeaea; color: #b02a2a; border: 1px solid #f3bcbc; }
+    .pj-status.kal-belum { background: #eef1f4; color: #52606d; border: 1px solid #d3d9df; }
     .pj-info { font-size: 0.8rem; min-height: 70px; }
     .pagination .page-link { font-size: 0.72rem; padding: 0.2rem 0.55rem; }
     @media (max-width: 575.98px) {
@@ -45,6 +48,12 @@
             $aktif = $sedangDipinjam[$a->alat_id] ?? null;
             $akhir = $terakhir[$a->alat_id] ?? null;
             $lewat = $aktif && $aktif->rencana_kembali && $aktif->rencana_kembali->lt(today());
+            $kal = $a->kelayakanKalibrasi();
+            $kalKelas = match ($kal['status']) {
+                \App\Models\Alat::KELAYAKAN_TIDAK_LAYAK => 'kal-tidak',
+                \App\Models\Alat::KELAYAKAN_BELUM => 'kal-belum',
+                default => 'kal-layak',
+            };
         @endphp
         <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
             <a href="{{ route('peminjaman.alat', $a->alat_id) }}" class="text-decoration-none d-block h-100">
@@ -57,6 +66,12 @@
                             @if($a->kondisi_barang !== 'baik')
                                 <span class="pj-status {{ $a->kondisi_barang === 'rusak' ? 'rusak' : 'perbaikan' }}">{{ $a->kondisi_barang === 'rusak' ? 'Rusak' : 'Dalam perbaikan' }}</span>
                                 <div class="mt-1 text-muted">Tidak dapat dipinjam sampai kondisinya baik.</div>
+                                @if($aktif)
+                                    <div class="mt-1 text-muted">Masih tercatat dipinjam: {{ $aktif->petugas }}</div>
+                                @endif
+                            @elseif(!$kal['boleh_dipinjam'])
+                                <span class="pj-status rusak">Tidak dapat dipinjam</span>
+                                <div class="mt-1 text-muted">Hasil evaluasi kalibrasi {{ $kal['status'] === \App\Models\Alat::KELAYAKAN_TIDAK_LAYAK ? 'tidak layak' : 'belum tersedia' }}.</div>
                                 @if($aktif)
                                     <div class="mt-1 text-muted">Masih tercatat dipinjam: {{ $aktif->petugas }}</div>
                                 @endif
@@ -73,6 +88,8 @@
                                 @endif
                             @endif
                         </div>
+
+                        <div class="mb-2"><span class="pj-status {{ $kalKelas }}" title="{{ $kal['pesan'] }}">{{ $kal['label'] }}</span></div>
 
                         <div class="d-flex justify-content-between align-items-center border-top pt-2 mt-auto small">
                             <span class="text-dark">

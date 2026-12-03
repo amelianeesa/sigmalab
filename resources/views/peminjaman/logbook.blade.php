@@ -2,6 +2,10 @@
 @section('title', 'Logbook ' . $alat->nama_alat)
 
 @section('content')
+@php
+    // Bisa meminjam = punya hak mengisi, kondisi baik, dan hasil evaluasi kalibrasi terbaru mengizinkan.
+    $bisaPinjam = $bisaMengisi && $alat->kondisi_barang === 'baik' && $kelayakan['boleh_dipinjam'];
+@endphp
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
     <div>
         <h4 class="fw-bold mb-0 lb-title" style="color:var(--sl-primary);">Log Book Peminjaman {{ $alat->nama_alat }}</h4>
@@ -12,12 +16,12 @@
         <a href="{{ route('peminjaman.alat.pdf', $alat->alat_id) }}" target="_blank" class="btn btn-sm btn-outline-secondary fw-semibold">
             <i class="fas fa-file-pdf me-1"></i> Cetak PDF
         </a>
-        @if($bisaMengisi && $alat->kondisi_barang === 'baik')
+        @if($bisaPinjam)
             <button type="button" class="btn btn-sm text-white fw-semibold lb-primary-act" style="background:var(--sl-primary);" data-bs-toggle="modal" data-bs-target="#modalTambah">
                 <i class="fas fa-plus me-1"></i> Tambah Peminjaman
             </button>
         @elseif($bisaMengisi)
-            <button type="button" class="btn btn-sm btn-secondary fw-semibold lb-primary-act" disabled title="Alat sedang rusak/perbaikan">
+            <button type="button" class="btn btn-sm btn-secondary fw-semibold lb-primary-act" disabled title="{{ $alat->kondisi_barang !== 'baik' ? 'Alat sedang rusak/perbaikan' : $kelayakan['pesan'] }}">
                 <i class="fas fa-ban me-1"></i> Tidak dapat dipinjam
             </button>
         @endif
@@ -30,10 +34,21 @@
         Alat ini sedang <strong>{{ $alat->kondisi_barang === 'rusak' ? 'rusak' : 'dalam perbaikan' }}</strong> sehingga tidak dapat dipinjam sampai kondisinya kembali baik (lewat alur perbaikan alat).
     </div>
 @endif
+@if($kelayakan['status'] === \App\Models\Alat::KELAYAKAN_TIDAK_LAYAK)
+    <div class="alert alert-danger py-2 small">
+        <i class="fas fa-times-circle me-1"></i>
+        {{ $kelayakan['pesan'] }} Alat baru dapat dipinjam kembali setelah ada hasil evaluasi kalibrasi terbaru yang menyatakan layak.
+    </div>
+@elseif($alat->kondisi_barang === 'baik')
+    <div class="alert {{ $kelayakan['status'] === \App\Models\Alat::KELAYAKAN_BELUM ? 'alert-secondary' : ($kelayakan['status'] === \App\Models\Alat::KELAYAKAN_LAYAK ? 'alert-success' : 'alert-info') }} py-2 small">
+        <i class="fas {{ $kelayakan['status'] === \App\Models\Alat::KELAYAKAN_BELUM ? 'fa-info-circle' : 'fa-check-circle' }} me-1"></i>
+        {{ $kelayakan['pesan'] }}
+    </div>
+@endif
 @if($errors->kembali->any())
     <div class="alert alert-danger py-2 small"><ul class="mb-0">@foreach($errors->kembali->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>
 @endif
-@if($errors->any() && !($bisaMengisi && $alat->kondisi_barang === 'baik'))
+@if($errors->any() && !$bisaPinjam)
     <div class="alert alert-danger py-2 small"><ul class="mb-0">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>
 @endif
 
@@ -260,7 +275,7 @@
     @endif
 </div>
 
-@if($bisaMengisi && $alat->kondisi_barang === 'baik')
+@if($bisaPinjam)
 <div class="modal fade" id="modalTambah" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
@@ -409,7 +424,7 @@
 
 @push('scripts')
 @include('partials.swal-confirm')
-@if($bisaMengisi && $alat->kondisi_barang === 'baik')
+@if($bisaPinjam)
 <script>
 (function () {
     var c = document.getElementById('canvasParaf'); if (!c) return;
