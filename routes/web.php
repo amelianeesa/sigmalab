@@ -385,12 +385,12 @@ Route::middleware(['auth', 'force.password.change', 'workspace.resolve', 'pegawa
 
     // Historical Penggunaan Bahan Acuan
     Route::prefix('historical-bahan-acuan')->name('bahan-acuan.')->controller(HistoricalBahanAcuanController::class)->group(function () {
-        Route::get('/', 'index')->name('index');
+        Route::get('/', 'index')->name('index')->withoutMiddleware('pegawai.terbatas');
         Route::post('/', 'store')->name('store');
 
-        Route::get('/{id}/cetak/pdf', 'cetakPdf')->name('cetak.pdf');
+        Route::get('/{id}/cetak/pdf', 'cetakPdf')->name('cetak.pdf')->withoutMiddleware('pegawai.terbatas');
 
-        Route::get('/{id}', 'show')->name('show');
+        Route::get('/{id}', 'show')->name('show')->withoutMiddleware('pegawai.terbatas');
         Route::put('/{id}', 'update')->name('update');
         Route::delete('/{id}', 'destroy')->name('destroy');
 
